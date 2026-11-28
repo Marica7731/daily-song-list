@@ -62333,6 +62333,84 @@
       "note": "Reviewed signed native source comment; Japanese and romanized entries carry precisely the same start, end and ordinal. Retain the Japanese source occurrence and the true first clock, not the English/romanised presentation.",
       "reviewedAt": "2026-11-29T02:35:00+08:00",
       "reviewedBy": "dot"
+    },
+    {
+      "action": "replace_entry",
+      "videoId": "pGLYDLWONiY",
+      "occurrenceId": "pGLYDLWONiY:37:323",
+      "seconds": 323,
+      "sourceId": "UgxBq5jEOEA9IjZ_en94AaABAg",
+      "sourceHash": "2f5c0652d9830dade0bbc5af0d4898c9a5152f54d6aef17ff127ebd02991911d",
+      "rawHash": "db5afbaaed18d5717b61a0651e88cc180bd42878eccfda832588d3e2ac22415d",
+      "reviewedAt": "2026-11-29T02:44:00+08:00",
+      "reviewedBy": "dot",
+      "replacement": {
+        "seconds": 421
+      },
+      "reason": "reviewed_previous_song_end_fused_before_current_start",
+      "note": "The signed original row joins the previous song ending clock to this title’s opening clock. Preserve this row identity and use its second written clock. Independently corroborated setlist UgyHOtzEFYdvMFhRL954AaABAg shows the same six songs and clearly separates starts and ends; nearby readings are not additional performances."
+    },
+    {
+      "action": "replace_entry",
+      "videoId": "pGLYDLWONiY",
+      "occurrenceId": "pGLYDLWONiY:70:691",
+      "seconds": 691,
+      "sourceId": "UgxBq5jEOEA9IjZ_en94AaABAg",
+      "sourceHash": "2f5c0652d9830dade0bbc5af0d4898c9a5152f54d6aef17ff127ebd02991911d",
+      "rawHash": "b89841cdb4e2df55ffe77d79f0251cd2a980acf75a5808cb2ddd7d4db5f84a81",
+      "reviewedAt": "2026-11-29T02:44:00+08:00",
+      "reviewedBy": "dot",
+      "replacement": {
+        "seconds": 703
+      },
+      "reason": "reviewed_previous_song_end_fused_before_current_start",
+      "note": "The signed original row joins the previous song ending clock to this title’s opening clock. Preserve this row identity and use its second written clock. Independently corroborated setlist UgyHOtzEFYdvMFhRL954AaABAg shows the same six songs and clearly separates starts and ends; nearby readings are not additional performances."
+    },
+    {
+      "action": "replace_entry",
+      "videoId": "pGLYDLWONiY",
+      "occurrenceId": "pGLYDLWONiY:110:943",
+      "seconds": 943,
+      "sourceId": "UgxBq5jEOEA9IjZ_en94AaABAg",
+      "sourceHash": "2f5c0652d9830dade0bbc5af0d4898c9a5152f54d6aef17ff127ebd02991911d",
+      "rawHash": "9b5b0a4853829bc23a2216e9b03f21c4acfb44e6aa8abaf985eb2f0d9fac087a",
+      "reviewedAt": "2026-11-29T02:44:00+08:00",
+      "reviewedBy": "dot",
+      "replacement": {
+        "seconds": 1013
+      },
+      "reason": "reviewed_previous_song_end_fused_before_current_start",
+      "note": "The signed original row joins the previous song ending clock to this title’s opening clock. Preserve this row identity and use its second written clock. Independently corroborated setlist UgyHOtzEFYdvMFhRL954AaABAg shows the same six songs and clearly separates starts and ends; nearby readings are not additional performances."
+    },
+    {
+      "action": "replace_entry",
+      "videoId": "pGLYDLWONiY",
+      "occurrenceId": "pGLYDLWONiY:183:1527",
+      "seconds": 1527,
+      "sourceId": "UgxBq5jEOEA9IjZ_en94AaABAg",
+      "sourceHash": "2f5c0652d9830dade0bbc5af0d4898c9a5152f54d6aef17ff127ebd02991911d",
+      "rawHash": "d5c3f0203a684948b3508291d0bfd9baeb6dce56912ffde10dfc95ed827922f2",
+      "reviewedAt": "2026-11-29T02:44:00+08:00",
+      "reviewedBy": "dot",
+      "replacement": {
+        "seconds": 1720,
+        "artist": "EGOIST"
+      },
+      "reason": "reviewed_previous_song_end_fused_before_current_start",
+      "note": "The signed original row joins the previous song ending clock to this title’s opening clock. Preserve this row identity and use its second written clock. Independently corroborated setlist UgyHOtzEFYdvMFhRL954AaABAg shows the same six songs and clearly separates starts and ends; nearby readings are not additional performances."
+    },
+    {
+      "action": "drop_entry",
+      "videoId": "pGLYDLWONiY",
+      "occurrenceId": "pGLYDLWONiY:4:180",
+      "seconds": 180,
+      "sourceId": "UgxBq5jEOEA9IjZ_en94AaABAg",
+      "sourceHash": "2f5c0652d9830dade0bbc5af0d4898c9a5152f54d6aef17ff127ebd02991911d",
+      "rawHash": "f4fe04178c7bbcdff6ec30d2fd704aad3123559ca2abeb1d26cdf42dad505adb",
+      "reviewedAt": "2026-11-29T02:44:00+08:00",
+      "reviewedBy": "dot",
+      "reason": "verified_stream_greeting_not_music",
+      "note": "Actual greeting is before the six musical entries in current independent native original comment. Keep the separate song 唱; its exact opening had a larger conflict between setlists and is outside this patch."
     }
   ],
   "updatedAt": "2026-10-28T22:03:17.561Z",
