@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "architecture": "github-actions-static-shards-v1",
-  "generatedAt": "2026-11-28T18:47:41.591Z",
+  "generatedAt": "2026-11-28T18:56:01.759Z",
   "continuityStart": "2026-06-26T00:07:13.845Z",
   "historyGaps": [
     {
@@ -352,20 +352,20 @@
     "shardCount": 57,
     "importedAt": "2026-08-31T19:54:26.743Z"
   },
-  "sourceSnapshotId": "20261128T183605Z",
-  "sourceCapturedAt": "2026-11-28T18:36:05.918Z",
+  "sourceSnapshotId": "20261128T184607Z",
+  "sourceCapturedAt": "2026-11-28T18:46:07.543Z",
   "sourceCoverage": {
     "provider": "Marica7731/mygit today snapshot",
     "status": "success",
     "fetchedSnapshots": 1,
     "selectedSnapshots": 1,
-    "candidateVideos": 540
+    "candidateVideos": 550
   },
-  "pendingVideoCount": 80,
-  "noSongRetryPoolCount": 26853,
-  "processedVideoCount": 42853,
-  "videoCount": 26289,
-  "songOccurrenceCount": 335468,
+  "pendingVideoCount": 38,
+  "noSongRetryPoolCount": 26854,
+  "processedVideoCount": 42854,
+  "videoCount": 26290,
+  "songOccurrenceCount": 335497,
   "quality": {
     "quarantinedOccurrences": 4105,
     "quarantinedVideos": 3126,
@@ -459,7 +459,7 @@
       "stats": {
         "videoCount": 338,
         "songOccurrenceCount": 4213,
-        "pendingVideoCount": 20,
+        "pendingVideoCount": 38,
         "quarantinedOccurrences": 0,
         "deduplicatedOccurrences": 4,
         "artistCatalogArchivedOccurrences": 0
@@ -490,7 +490,7 @@
       "stats": {
         "videoCount": 1158,
         "songOccurrenceCount": 14105,
-        "pendingVideoCount": 20,
+        "pendingVideoCount": 38,
         "quarantinedOccurrences": 23,
         "deduplicatedOccurrences": 33,
         "artistCatalogArchivedOccurrences": 0
@@ -521,7 +521,7 @@
       "stats": {
         "videoCount": 6589,
         "songOccurrenceCount": 77900,
-        "pendingVideoCount": 20,
+        "pendingVideoCount": 38,
         "quarantinedOccurrences": 1407,
         "deduplicatedOccurrences": 188,
         "artistCatalogArchivedOccurrences": 7
@@ -550,15 +550,15 @@
     },
     "all": {
       "stats": {
-        "videoCount": 26289,
-        "songOccurrenceCount": 335468,
-        "pendingVideoCount": 80,
+        "videoCount": 26290,
+        "songOccurrenceCount": 335497,
+        "pendingVideoCount": 38,
         "quarantinedOccurrences": 4105,
         "deduplicatedOccurrences": 825,
         "artistCatalogArchivedOccurrences": 21
       },
       "songs": {
-        "totalCount": 75110,
+        "totalCount": 75114,
         "pageCount": 1503,
         "pageSize": 50,
         "pageNumberWidth": 4,
@@ -818,6 +818,18 @@
       "auditCount": 298,
       "occurrenceCount": 3429,
       "noSongCount": 11,
+      "failedCount": 0,
+      "allCandidatesAccounted": true
+    },
+    {
+      "path": "imports/ray-aug10-vertical-reviewed.json",
+      "candidateCount": 1,
+      "inspectedCount": 1,
+      "inspectedInLatestRun": 1,
+      "setlistVideoCount": 1,
+      "auditCount": 1,
+      "occurrenceCount": 29,
+      "noSongCount": 0,
       "failedCount": 0,
       "allCandidatesAccounted": true
     },
