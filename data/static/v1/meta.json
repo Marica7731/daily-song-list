@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "architecture": "github-actions-static-shards-v1",
-  "generatedAt": "2026-11-29T09:21:14.487Z",
+  "generatedAt": "2026-11-29T09:29:31.203Z",
   "continuityStart": "2026-06-26T00:07:13.845Z",
   "historyGaps": [
     {
@@ -352,20 +352,20 @@
     "shardCount": 57,
     "importedAt": "2026-08-31T19:54:26.743Z"
   },
-  "sourceSnapshotId": "20261129T090217Z",
-  "sourceCapturedAt": "2026-11-29T09:02:17.644Z",
+  "sourceSnapshotId": "20261129T091217Z",
+  "sourceCapturedAt": "2026-11-29T09:12:17.826Z",
   "sourceCoverage": {
     "provider": "Marica7731/mygit today snapshot",
     "status": "success",
     "fetchedSnapshots": 1,
     "selectedSnapshots": 1,
-    "candidateVideos": 573
+    "candidateVideos": 550
   },
-  "pendingVideoCount": 64,
+  "pendingVideoCount": 20,
   "noSongRetryPoolCount": 27105,
-  "processedVideoCount": 43056,
-  "videoCount": 26308,
-  "songOccurrenceCount": 336805,
+  "processedVideoCount": 43059,
+  "videoCount": 26311,
+  "songOccurrenceCount": 336843,
   "quality": {
     "quarantinedOccurrences": 4106,
     "quarantinedVideos": 3126,
@@ -419,7 +419,7 @@
       "unrelated_worship_livestream_listing": 2,
       "dated_stream_announcement": 19
     },
-    "reviewedDayCount": 364,
+    "reviewedDayCount": 365,
     "reviewOnlyCandidateCount": 250,
     "mixedStructuredSourceCount": 113
   },
@@ -428,7 +428,7 @@
       "stats": {
         "videoCount": 62,
         "songOccurrenceCount": 832,
-        "pendingVideoCount": 3,
+        "pendingVideoCount": 13,
         "quarantinedOccurrences": 1,
         "deduplicatedOccurrences": 0,
         "artistCatalogArchivedOccurrences": 0
@@ -459,7 +459,7 @@
       "stats": {
         "videoCount": 485,
         "songOccurrenceCount": 5890,
-        "pendingVideoCount": 4,
+        "pendingVideoCount": 20,
         "quarantinedOccurrences": 1,
         "deduplicatedOccurrences": 4,
         "artistCatalogArchivedOccurrences": 0
@@ -490,7 +490,7 @@
       "stats": {
         "videoCount": 1298,
         "songOccurrenceCount": 15762,
-        "pendingVideoCount": 4,
+        "pendingVideoCount": 20,
         "quarantinedOccurrences": 24,
         "deduplicatedOccurrences": 33,
         "artistCatalogArchivedOccurrences": 0
@@ -521,7 +521,7 @@
       "stats": {
         "videoCount": 6679,
         "songOccurrenceCount": 79308,
-        "pendingVideoCount": 4,
+        "pendingVideoCount": 20,
         "quarantinedOccurrences": 1408,
         "deduplicatedOccurrences": 188,
         "artistCatalogArchivedOccurrences": 7
@@ -550,22 +550,22 @@
     },
     "all": {
       "stats": {
-        "videoCount": 26308,
-        "songOccurrenceCount": 336805,
-        "pendingVideoCount": 64,
+        "videoCount": 26311,
+        "songOccurrenceCount": 336843,
+        "pendingVideoCount": 20,
         "quarantinedOccurrences": 4106,
         "deduplicatedOccurrences": 824,
         "artistCatalogArchivedOccurrences": 21
       },
       "songs": {
-        "totalCount": 75413,
+        "totalCount": 75414,
         "pageCount": 1509,
         "pageSize": 50,
         "pageNumberWidth": 4,
         "path": "rankings/all/songs/page-{page:04d}.json"
       },
       "artists": {
-        "totalCount": 26948,
+        "totalCount": 26949,
         "pageCount": 539,
         "pageSize": 50,
         "pageNumberWidth": 4,
@@ -997,6 +997,18 @@
       "setlistVideoCount": 2,
       "auditCount": 2,
       "occurrenceCount": 37,
+      "noSongCount": 0,
+      "failedCount": 0,
+      "allCandidatesAccounted": true
+    },
+    {
+      "path": "imports/ruki-birthday-two-radio-reviewed.json",
+      "candidateCount": 3,
+      "inspectedCount": 3,
+      "inspectedInLatestRun": 3,
+      "setlistVideoCount": 3,
+      "auditCount": 3,
+      "occurrenceCount": 38,
       "noSongCount": 0,
       "failedCount": 0,
       "allCandidatesAccounted": true
