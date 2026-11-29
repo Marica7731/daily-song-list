@@ -163,9 +163,30 @@ jobs:
           set -Eeuo pipefail
           # Keep the UI-proof bootstrap bounded and avoid the 61 MB Noto CJK download.
           # WenQuanYi Micro Hei is 1.6 MB and covers the CJK glyphs used by the gate.
-          sudo timeout --signal=TERM --kill-after=10s 120s apt-get update -qq
-          sudo timeout --signal=TERM --kill-after=10s 180s apt-get install -y --no-install-recommends fonts-wqy-microhei
-          timeout --signal=TERM --kill-after=10s 30s fc-cache -f
+          # The runner's apt mirror is not required for this static font fixture.
+          # Match Ubuntu's published package SHA-256 before extracting anything.
+          font_sha=58d0a29af79ce1fc5c63b4276065f0fce27decf6839835f3f9c2e68d9f84ca20
+          font_file=fonts-wqy-microhei_0.2.0-beta-3.1_all.deb
+          font_tmp="$(mktemp -d)"
+          for mirror in \
+            https://archive.ubuntu.com/ubuntu \
+            https://ports.ubuntu.com/ubuntu-ports \
+            https://mirrors.mit.edu/ubuntu-ports
+          do
+            if curl --fail --silent --show-error --location --proto '=https' \
+                --connect-timeout 8 --max-time 18 --max-redirs 3 \
+                "$mirror/pool/universe/f/fonts-wqy-microhei/$font_file" -o "$font_tmp/font.deb" &&
+                printf '%s  %s\n' "$font_sha" "$font_tmp/font.deb" | sha256sum --check
+            then
+              dpkg-deb --extract "$font_tmp/font.deb" "$font_tmp/unpack"
+              install -Dm644 "$font_tmp/unpack/usr/share/fonts/truetype/wqy/wqy-microhei.ttc" \
+                "$HOME/.local/share/fonts/wqy-microhei.ttc"
+              fc-cache --force "$HOME/.local/share/fonts"
+              break
+            fi
+          done
+          rm -rf -- "$font_tmp"
+          fc-list | grep -F 'WenQuanYi Micro Hei' >/dev/null
           timeout --signal=TERM --kill-after=10s 120s python3 -m pip install --disable-pip-version-check --no-cache-dir "selenium==4.35.0"
           rm -rf data/static/v1
           mkdir -p data/static
