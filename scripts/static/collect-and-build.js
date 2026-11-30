@@ -416,9 +416,17 @@ function normalizeVideo(detail, candidate, now) {
   };
 }
 
+const { loadReviewedSetlistAdditions, applyReviewedSetlistAdditions } = require("./reviewed-setlist-additions");
+const REVIEWED_SETLIST_ADDITIONS_PATH = path.join(ROOT, "config/reviewed-static-setlist-additions.json");
+
 function buildStaticSite(dataRoot, state, now, options = {}) {
   const channelSetlistImports = options.channelSetlistImports || readChannelSetlistImports(dataRoot);
-  const inputVideos = readDayVideos(dataRoot, channelSetlistImports).filter((video) => !isStaticBlockedChannel(video));
+  const curationContext = loadCurationContext();
+  const baselineVideos = readDayVideos(dataRoot, channelSetlistImports, curationContext).filter((video) => !isStaticBlockedChannel(video));
+  const additions = loadReviewedSetlistAdditions(REVIEWED_SETLIST_ADDITIONS_PATH);
+  const inputVideos = additions.length ? applyReviewedSetlistAdditions(baselineVideos, additions, {
+    project: (video, songs) => curatePublishedVideo({ ...video, songs }, curationContext).songs,
+  }) : baselineVideos;
   const { videos: cleanedVideos, audit, artistArchive } = cleanStaticVideos(inputVideos);
   const collectedChannels = loadCollectedChannels();
   const videos = cleanedVideos.map((video) => hydrateCollectedChannel(video, collectedChannels));
