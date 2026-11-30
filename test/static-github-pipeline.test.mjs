@@ -1799,3 +1799,35 @@ test("distinct batches from one reviewed creator add archives without replacing 
   assert.equal(added.publishedAt, "2024-12-14T12:30:34.000Z");
   assert.deepEqual(added.songs.map(({ seconds }) => seconds), [59]);
 });
+
+test("reviewed static additions preserve existing occurrence identities and fail closed", () => {
+  const { applyReviewedSetlistAdditions, identity } = require("../scripts/static/reviewed-setlist-additions.js");
+  const video = {
+    videoId: "AAAAAAAAAAA", channelId: "UCIu1rRiQLeUU8e1saN6I0eg",
+    songs: [{ occurrenceId: "legacy:one", seconds: 90, time: "0:01:30", title: "コネクト", artist: "ClariS" },
+      { occurrenceId: "legacy:two", seconds: 230, time: "0:03:50", title: "カワキヲアメク", artist: "美波" }],
+  };
+  const other = { videoId: "BBBBBBBBBBB", songs: [] };
+  const input = [video, other];
+  const record = {
+    videoId: video.videoId, channelId: video.channelId, expectedSongsHash: identity(video.songs),
+    additions: [{ seconds: 160, title: "晴る", artist: "ヨルシカ" }],
+  };
+  const warnings = [];
+  const options = { warn: s => warnings.push(s) };
+  const before = JSON.stringify(input);
+  const result = applyReviewedSetlistAdditions(input, [record], options);
+  assert.equal(result[1], other);
+  assert.equal(result[0].songs[0], video.songs[0]);
+  assert.equal(result[0].songs[2], video.songs[1]);
+  assert.equal(result[0].songs[1].occurrenceId, "AAAAAAAAAAA:reviewed-start:160");
+  assert.deepEqual(result[0].songs.map(x => [x.seconds, x.title]), [[90, "コネクト"], [160, "晴る"], [230, "カワキヲアメク"]]);
+  assert.equal(JSON.stringify(input), before);
+  assert.deepEqual(applyReviewedSetlistAdditions(result, [record], options), result);
+  assert.deepEqual(applyReviewedSetlistAdditions(input, [record, record], options), input);
+  assert.deepEqual(applyReviewedSetlistAdditions(input, [{ ...record, expectedSongsHash: "0".repeat(64) }], options), input);
+  assert.deepEqual(applyReviewedSetlistAdditions(input, [{ ...record, channelId: "UC0000000000000000000000" }], options), input);
+  assert.deepEqual(applyReviewedSetlistAdditions(input, [{ ...record, additions: [{ ...record.additions[0], seconds: 90 }] }], options), input);
+  assert.deepEqual(applyReviewedSetlistAdditions(input, [record], { ...options, project: () => [] }), input);
+  assert.equal(warnings.length, 6);
+});
