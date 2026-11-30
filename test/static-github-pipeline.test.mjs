@@ -1831,3 +1831,49 @@ test("reviewed static additions preserve existing occurrence identities and fail
   assert.deepEqual(applyReviewedSetlistAdditions(input, [record], { ...options, project: () => [] }), input);
   assert.equal(warnings.length, 6);
 });
+
+test("an exact reviewed replay adds its four starts without a channel badge or unrelated queue changes", t => {
+  const dataRoot = fs.mkdtempSync(path.join(os.tmpdir(), "static-exact-reviewed-replay-"));
+  t.after(() => fs.rmSync(dataRoot, { recursive: true, force: true }));
+  const videoId = "G-GHly4SfwE";
+  const otherId = "abcdefghijk";
+  const channelId = "UCHTnX0CSX_KObo5I9WuZ64g";
+  const now = new Date("2026-11-30T17:15:00Z");
+  const publishedAt = "2026-11-15T11:01:28.000Z";
+  const cues = [
+    [339, "0:05:39", "じょいふる", "いきものがかり"],
+    [2680, "0:44:40", "if...", "DA PUMP"],
+    [3077, "0:51:17", "買物ブギー", "笠置シヅ子"],
+    [3461, "0:57:41", "異邦人", "久保田早紀"],
+  ];
+  const original = path.join(dataRoot, "days/2026-11-15.json");
+  fs.mkdirSync(path.dirname(original), { recursive: true });
+  fs.writeFileSync(original, JSON.stringify({ videos: [] }));
+  fs.mkdirSync(path.join(dataRoot, "imports"));
+  const state = initialState(now);
+  state.queue = [{ videoId }, { videoId: otherId }];
+  state.noSongAttempts = { [otherId]: { attempts: 2 } };
+  const zero = buildStaticSite(dataRoot, state, now);
+  const payload = {
+    schemaVersion: 1, kind: "channel-setlists", generatedAt: now.toISOString(),
+    summary: { candidateCount: 1, inspectedCount: 1, auditCount: 1, setlistVideoCount: 1,
+      occurrenceCount: 4, noSongCount: 0, failedCount: 0, allCandidatesAccounted: true },
+    videos: [{ videoId, channelId, channelName: "YuNi", title: "【歌枠】Reviewed replay", publishedAt,
+      songs: cues.map(([seconds, time, title, artist], i) => ({ index: i + 1, seconds, time, title, artist,
+        raw: time + " " + title + " / " + artist })) }],
+    audits: [{ videoId, result: "selected", selectedSongCount: 4 }],
+  };
+  fs.writeFileSync(path.join(dataRoot, "imports/reviewed-single-replay.json"), JSON.stringify(payload));
+  const imports = reconcileChannelSetlistImports(state, dataRoot);
+  const result = buildStaticSite(dataRoot, state, now, { channelSetlistImports: imports });
+  assert.equal(result.videoCount, zero.videoCount + 1);
+  assert.equal(result.songOccurrenceCount, zero.songOccurrenceCount + 4);
+  const source = JSON.parse(fs.readFileSync(path.join(dataRoot, "sources/G-/G-GHly4SfwE.json"), "utf8"));
+  assert.equal(source.channelId, channelId);
+  assert.equal(source.collected, false);
+  assert.equal(source.publishedAt, publishedAt);
+  assert.deepEqual(source.songs.map(s => [s.seconds, s.time, s.title, s.artist]), cues);
+  assert.deepEqual(state.queue, [{ videoId: otherId }]);
+  assert.deepEqual(state.noSongAttempts, { [otherId]: { attempts: 2 } });
+  assert.equal(fs.readFileSync(original, "utf8"), JSON.stringify({ videos: [] }));
+});
