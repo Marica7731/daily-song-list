@@ -20,7 +20,10 @@ const { inspectionEligibility, isRetryDue, retryLadderMinutes } = require("./no-
 const { buildQualityReview } = require("./quality-review");
 const { canonicalizeStaticSong, shouldPublishStaticSong } = require("./yorushika-catalog");
 
+const { loadReviewedSetlistAdditions, applyReviewedSetlistAdditions } = require("./reviewed-setlist-additions");
+
 const ROOT = path.resolve(__dirname, "../..");
+const REVIEWED_SETLIST_ADDITIONS_PATH = path.join(ROOT, "config/reviewed-static-setlist-additions.json");
 const DATA_ROOT = path.resolve(process.env.STATIC_DATA_ROOT || path.join(ROOT, "data/static/v1"));
 const VIDEO_LIMIT = positiveInt(process.env.STATIC_VIDEO_LIMIT, 24);
 const PAGE_SIZE = positiveInt(process.env.STATIC_PAGE_SIZE, 50);
@@ -415,9 +418,6 @@ function normalizeVideo(detail, candidate, now) {
     })).filter((song) => song.title),
   };
 }
-
-const { loadReviewedSetlistAdditions, applyReviewedSetlistAdditions } = require("./reviewed-setlist-additions");
-const REVIEWED_SETLIST_ADDITIONS_PATH = path.join(ROOT, "config/reviewed-static-setlist-additions.json");
 
 function buildStaticSite(dataRoot, state, now, options = {}) {
   const channelSetlistImports = options.channelSetlistImports || readChannelSetlistImports(dataRoot);
