@@ -1877,3 +1877,63 @@ test("an exact reviewed replay adds its four starts without a channel badge or u
   assert.deepEqual(state.noSongAttempts, { [otherId]: { attempts: 2 } });
   assert.equal(fs.readFileSync(original, "utf8"), JSON.stringify({ videos: [] }));
 });
+
+test("partial channel archive imports keep distinct replays without marking the whole channel collected", t => {
+  const dataRoot = fs.mkdtempSync(path.join(os.tmpdir(), "static-partial-channel-"));
+  t.after(() => fs.rmSync(dataRoot, { recursive: true, force: true }));
+  const now = new Date("2026-11-30T18:15:00Z");
+  const channelId = "UCm5-a9_-yKFE-pLNy8D3xYQ";
+  const heldId = "n-E7s3LSDZA";
+  const otherId = "abcdefghijk";
+  const vids = [
+    ["lhk5CJHqJeg", "2026-07-01T00:00:00.000Z", 356, "0:05:56", "蜜月アン・ドゥ・トロワ", "DATEKEN feat. 鏡音リン"],
+    ["nJDqgAYQARg", "2026-07-02T00:00:00.000Z", 438, "0:07:18", "フライディ・チャイナタウン", "泰葉"],
+  ].map(([videoId, publishedAt, seconds, time, title, artist]) => ({
+    videoId, publishedAt, channelId, channelName: "Reviewed channel", title: "【歌枠】Archive fixture",
+    songs: [{ index: 1, seconds, time, title, artist, raw: time + " " + title + " / " + artist }],
+  }));
+  const held = { ...vids[0], videoId: heldId, songs: [{
+    index: 1, seconds: 192, time: "0:03:12", title: "春はゆく", artist: "Aimer", raw: "0:03:12 春はゆく / Aimer",
+  }] };
+  fs.mkdirSync(path.join(dataRoot, "days"));
+  fs.mkdirSync(path.join(dataRoot, "imports"));
+  const rawPath = path.join(dataRoot, "days", "2026-07-01.json");
+  const raw = JSON.stringify({ videos: [held] });
+  fs.writeFileSync(rawPath, raw);
+  const src = id => path.join(dataRoot, "sources", id.slice(0, 2), id + ".json");
+  const state = initialState(now);
+  state.queue = [{ videoId: vids[0].videoId }, { videoId: otherId }];
+  state.noSongAttempts = {
+    [vids[1].videoId]: { attempts: 1 },
+    [otherId]: { attempts: 3 },
+  };
+  const before = buildStaticSite(dataRoot, state, now);
+  const preserved = fs.readFileSync(src(heldId));
+  fs.writeFileSync(path.join(dataRoot, "imports", "partial-channel-archives.json"), JSON.stringify({
+    schemaVersion: 1, kind: "channel-setlists", generatedAt: now.toISOString(),
+    source: { archiveDatePrecision: "day" },
+    summary: { candidateCount: 2, inspectedCount: 2, auditCount: 2, setlistVideoCount: 2,
+      occurrenceCount: 2, noSongCount: 0, failedCount: 0, allCandidatesAccounted: true },
+    videos: vids,
+    audits: vids.map(({ videoId }) => ({ videoId, result: "selected", selectedSongCount: 1 })),
+  }));
+  const imports = reconcileChannelSetlistImports(state, dataRoot);
+  const rebuilt = buildStaticSite(dataRoot, state, now, { channelSetlistImports: imports });
+  assert.equal(rebuilt.videoCount, before.videoCount + 2);
+  assert.equal(rebuilt.songOccurrenceCount, before.songOccurrenceCount + 2);
+  for (const v of vids) {
+    const s = JSON.parse(fs.readFileSync(src(v.videoId), "utf8"));
+    assert.equal(s.channelId, channelId);
+    assert.equal(s.publishedAt, v.publishedAt);
+    assert.equal(s.collected, false);
+    assert.deepEqual(s.songs.map(x => x.seconds), v.songs.map(x => x.seconds));
+  }
+  assert.deepEqual(fs.readFileSync(src(heldId)), preserved);
+  assert.equal(fs.readFileSync(rawPath, "utf8"), raw);
+  assert.deepEqual(state.queue, [{ videoId: otherId }]);
+  assert.deepEqual(state.noSongAttempts, { [otherId]: { attempts: 3 } });
+  reconcileChannelSetlistImports(state, dataRoot);
+  for (const { videoId } of vids) {
+    assert.equal(state.processedVideoIds.filter(id => id === videoId).length, 1);
+  }
+});
