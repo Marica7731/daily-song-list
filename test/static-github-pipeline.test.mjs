@@ -284,6 +284,51 @@ test("reviewed collection config hydrates channel identity and merges split vtub
   fs.rmSync(root, { recursive: true, force: true });
 });
 
+test("collection badges cannot replace a valid channel ID with another account's alias", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "dsl-collection-identity-"));
+  try {
+    const dataRoot = path.join(root, "data/static/v1");
+    const now = new Date("2026-10-06T00:00:00Z");
+    const state = initialState(now);
+    const inputs = [
+      { videoId: "agency00001", channelName: "なつかしちゃん", channelId: "UC2J3YlHqkUJFkfkh57Zt33Q", channelHandle: "@metaremi", channelUrl: "https://www.youtube.com/@metaremi" },
+      { videoId: "validRara01", channelName: "RARA -ララ-", channelId: "UCLIEOGtrywxsLztMPPKtfkA", channelHandle: "@v-rara" },
+      { videoId: "trueRara001", channelName: "RARA -ララ-", channelId: "UCUHTdqEOFW_X4wGPOIayzkg", channelHandle: "@v-rara" },
+    ];
+    const videos = inputs.map((video, index) => ({
+      ...video, title: "歌枠", publishedAt: now.toISOString(), keywords: ["歌枠"],
+      watchUrl: `https://www.youtube.com/watch?v=${video.videoId}`,
+      songs: [{ occurrenceId: `song-${index}`, time: "0:01:00", seconds: 60, title: "CANDY CANDY", artist: "きゃりーぱみゅぱみゅ" }],
+    }));
+    fs.mkdirSync(path.join(dataRoot, "days"), { recursive: true });
+    fs.writeFileSync(path.join(dataRoot, "days/2026-10-06.json"), JSON.stringify({ schemaVersion: 1, day: "2026-10-06", videos }));
+    state.processedVideoIds = videos.map((video) => video.videoId);
+    buildStaticSite(dataRoot, state, now, { pageSize: 50, maxShardBytes: 100000 });
+    const read = (file) => JSON.parse(fs.readFileSync(path.join(dataRoot, file), "utf8"));
+    const page = read("rankings/all/vtubers/page-0001.json");
+    assert.equal(page.totalCount, 3);
+    for (const [channelId, collected, collectionId, handle] of [
+      ["UC2J3YlHqkUJFkfkh57Zt33Q", false, "", "@metaremi"],
+      ["UCLIEOGtrywxsLztMPPKtfkA", true, "rara-takanashi", "@RaraTakanashi"],
+      ["UCUHTdqEOFW_X4wGPOIayzkg", true, "v-rara", "@v-rara"],
+    ]) {
+      const item = page.items.find((entry) => entry.channelId === channelId);
+      assert.ok(item, channelId);
+      const check = (entry) => {
+        assert.equal(entry.channelId, channelId);
+        assert.equal(entry.collected, collected);
+        assert.equal(entry.collectionId || "", collectionId);
+        assert.equal(entry.channelHandle, handle);
+      };
+      check(item);
+      check(read(item.detailPath));
+      check(read(`search/${item.id[0]}.json`).items.find((entry) => entry.id === item.id));
+    }
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("static frontend keeps operational gaps out of the normal UI and never fabricates dash metrics", () => {
   const html = fs.readFileSync(path.resolve("index.html"), "utf8");
   const app = fs.readFileSync(path.resolve("assets/static-app.js"), "utf8");
