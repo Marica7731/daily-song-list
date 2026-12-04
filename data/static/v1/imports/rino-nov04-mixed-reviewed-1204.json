@@ -7,7 +7,7 @@
     "sourceUrl": "https://www.youtube.com/watch?v=dVx2iLXXjY4",
     "sourceHash": "732e9b776fa5692a3eb6c7639a990f4fe9fa827e87c56dd84920dc6187d2b5a0",
     "reachedEnd": false,
-    "scope": "Original public creator description and original YouTube chapters agree at each retained replay-relative time. Excludes 0-second opening; dVx2iLXXjY4 7398-second One Love is held until artist/version is confirmed. Two separately documented reprises retain both starts. One reviewed replay, not full channel completion."
+    "scope": "Original public creator description and original YouTube chapters agree for all 20 replay-relative starts. At 7398 seconds the original clock is used; the same exact replay entry in Seto identifies One Love as 嵐, corroborated by Storm Labels. The 0-second opening is excluded, and separately documented reprises retain separate starts. This is one reviewed replay, not a completed channel."
   },
   "channel": {
     "channelId": "UCl8xLY7t6TPsippnF1jzzfg",
@@ -21,7 +21,7 @@
     "inspectedInLatestRun": 1,
     "setlistVideoCount": 1,
     "auditCount": 1,
-    "occurrenceCount": 19,
+    "occurrenceCount": 20,
     "noSongCount": 0,
     "failedCount": 0,
     "allCandidatesAccounted": true
@@ -87,6 +87,16 @@
           "title": "STYX HELIX",
           "artist": "MYTH & ROID",
           "raw": "1:55:59 STYX HELIX",
+          "sourceId": "creator-description-excerpt:dVx2iLXXjY4:732e9b776fa5692a",
+          "sourceHash": "732e9b776fa5692a3eb6c7639a990f4fe9fa827e87c56dd84920dc6187d2b5a0"
+        },
+        {
+          "index": 20,
+          "time": "02:03:18",
+          "seconds": 7398,
+          "title": "One Love",
+          "artist": "嵐",
+          "raw": "2:03:18 One Love",
           "sourceId": "creator-description-excerpt:dVx2iLXXjY4:732e9b776fa5692a",
           "sourceHash": "732e9b776fa5692a3eb6c7639a990f4fe9fa827e87c56dd84920dc6187d2b5a0"
         },
@@ -242,15 +252,22 @@
       "channelName": "透架りの / Touka rino",
       "url": "https://www.youtube.com/watch?v=dVx2iLXXjY4",
       "publishedAt": "2026-11-04T05:00:00Z",
-      "selectedSongCount": 19,
+      "selectedSongCount": 20,
       "acceptedSourceCount": 1,
       "rejectedSourceCount": 0,
       "commentCandidateCount": 0,
       "excludedTalkSeconds": [
         0
       ],
-      "heldAmbiguousSongSeconds": [
-        7398
+      "identityEvidence": [
+        {
+          "seconds": 7398,
+          "artist": "嵐",
+          "sourceUrl": "https://seto.li/en/songs/7595/one-love",
+          "videoId": "dVx2iLXXjY4",
+          "sourceStartSeconds": 7398,
+          "officialArtistUrl": "https://web.storm-labels.co.jp/s/st/discography/JACA-5104"
+        }
       ]
     }
   ]
