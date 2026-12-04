@@ -1521,9 +1521,9 @@ test("verified channel setlist imports enter generated shards and clear audited 
     state.noSongAttempts = { AAAAAAAAAAA: 1, BBBBBBBBBBB: 2 };
     const imports = reconcileChannelSetlistImports(state, dataRoot);
     assert.equal(imports.length, 1);
-    assert.deepEqual(state.queue.map((item) => item.videoId), ["CCCCCCCCCCC"]);
-    assert.deepEqual(state.processedVideoIds, ["AAAAAAAAAAA", "BBBBBBBBBBB", "DDDDDDDDDDD"]);
-    assert.deepEqual(state.noSongAttempts, {});
+    assert.deepEqual(state.queue.map((item) => item.videoId), ["BBBBBBBBBBB", "CCCCCCCCCCC"]);
+    assert.deepEqual(state.processedVideoIds, ["AAAAAAAAAAA", "DDDDDDDDDDD"]);
+    assert.deepEqual(state.noSongAttempts, { BBBBBBBBBBB: 2 });
     assert.equal(state.channelSetlistImports[0].candidateCount, 2);
 
     const meta = buildStaticSite(dataRoot, state, now, { channelSetlistImports: imports, pageSize: 50, maxShardBytes: 4000000 });
@@ -1937,4 +1937,46 @@ test("partial channel archive imports keep distinct replays without marking the 
   for (const { videoId } of vids) {
     assert.equal(state.processedVideoIds.filter(id => id === videoId).length, 1);
   }
+});
+
+test("repair does not reseed published imports and keeps audit-only retries", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "static-import-retry-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const dataRoot = path.join(root, "data/static/v1");
+  const importsDir = path.join(dataRoot, "imports");
+  const statePath = path.join(dataRoot, "state.json");
+  fs.mkdirSync(importsDir, { recursive: true });
+  fs.writeFileSync(path.join(importsDir, "observed.json"), JSON.stringify({
+    schemaVersion: 1, kind: "channel-setlists",
+    summary: { candidateCount: 3, inspectedCount: 3, auditCount: 3,
+      setlistVideoCount: 1, occurrenceCount: 1, noSongCount: 2,
+      failedCount: 0, allCandidatesAccounted: true },
+    videos: [{ videoId: "AAAAAAAAAAA", songs: [{ seconds: 5, title: "Published song" }] }],
+    audits: [{ videoId: "AAAAAAAAAAA", result: "selected", selectedSongCount: 1 },
+      { videoId: "BBBBBBBBBBB", result: "no_usable_song_source", selectedSongCount: 0 },
+      { videoId: "CCCCCCCCCCC", result: "no_usable_song_source", selectedSongCount: 0 }],
+  }));
+  const now = "2026-12-04T03:00:00.000Z";
+  const cooling = { attempts: 3, lastAttemptAt: now, lastResult: "no_usable_song_source" };
+  const due = { attempts: 1, lastAttemptAt: "2026-12-01T03:00:00.000Z", lastResult: "no_usable_song_source" };
+  const state = { processedVideoIds: ["AAAAAAAAAAA", "BBBBBBBBBBB", "DDDDDDDDDDD"],
+    queue: [{ videoId: "EEEEEEEEEEE", sourceGroup: "mygit_today_snapshot" }],
+    noSongAttemptsSchema: 2, noSongAttempts: { AAAAAAAAAAA: due, BBBBBBBBBBB: due, CCCCCCCCCCC: cooling } };
+  fs.writeFileSync(statePath, JSON.stringify(state));
+  const repair = () => execFileSync(process.execPath, ["scripts/static/repair-dropped.js"], {
+    env: { ...process.env, STATIC_DATA_ROOT: dataRoot, STATIC_NOW: now, STATIC_REPAIR_SEED_LIMIT: "60" },
+  });
+  repair();
+  const repaired = JSON.parse(fs.readFileSync(statePath, "utf8"));
+  const ids = repaired.queue.map(q => q.videoId);
+  assert.deepEqual(new Set(ids), new Set(["BBBBBBBBBBB", "DDDDDDDDDDD", "EEEEEEEEEEE"]));
+  const ledger = JSON.parse(fs.readFileSync(path.join(dataRoot, "recovery/dropped-videos.json"), "utf8"));
+  assert.deepEqual(new Set(ledger.dropped.map(v => v.videoId)), new Set(["BBBBBBBBBBB", "CCCCCCCCCCC", "DDDDDDDDDDD"]));
+  assert.equal(ledger.dropped.find(v => v.videoId === "CCCCCCCCCCC").retryDue, false);
+  reconcileChannelSetlistImports(repaired, dataRoot);
+  assert.deepEqual(repaired.queue.map(q => q.videoId), ids);
+  assert.deepEqual(repaired.noSongAttempts, { BBBBBBBBBBB: due, CCCCCCCCCCC: cooling });
+  fs.writeFileSync(statePath, JSON.stringify(repaired));
+  repair();
+  assert.deepEqual(JSON.parse(fs.readFileSync(statePath, "utf8")).queue.map(q => q.videoId), ids);
 });
