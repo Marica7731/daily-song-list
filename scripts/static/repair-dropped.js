@@ -22,6 +22,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { readChannelSetlistImports, importedSetlistVideoIds } = require("./channel-setlist-imports");
 const {
   isRetryDue,
   nextEligibleMs: retryEligibleMs,
@@ -60,12 +61,17 @@ function main() {
   assertOwnedRoot(DATA_ROOT);
   const statePath = path.join(DATA_ROOT, "state.json");
   const state = readJsonIfExists(statePath) || { processedVideoIds: [], queue: [] };
+  const coveredByImports = importedSetlistVideoIds(readChannelSetlistImports(DATA_ROOT));
   if (Number(state.noSongAttemptsSchema || 0) !== NO_SONG_ATTEMPTS_SCHEMA) {
     state.noSongAttempts = {};
     state.noSongAttemptsSchema = NO_SONG_ATTEMPTS_SCHEMA;
     writeJson(statePath, state);
   }
-  const { ids: published, metadataIncomplete, unreadable } = collectPublishedVideoIds(DATA_ROOT);
+  const { ids: published, metadataIncomplete: shardMetadataIncomplete, unreadable } = collectPublishedVideoIds(DATA_ROOT);
+  for (const videoId of coveredByImports) published.add(videoId);
+  // A validated published import wins over a day shard in the native builder.
+  // Re-fetching the day shard cannot repair metadata of the winning import.
+  const metadataIncomplete = shardMetadataIncomplete.filter((videoId) => !coveredByImports.has(videoId));
   const processed = [...new Set(state.processedVideoIds || [])].sort();
   const noSongAttempts = state.noSongAttempts || {};
   const queuedVideoIds = new Set((state.queue || []).map((entry) => entry.videoId));
@@ -76,9 +82,10 @@ function main() {
   const priorityIds = readPriorityIds();
   const prioritySet = new Set(priorityIds);
   // The retry pool is the union of every recorded zero-song verdict and the legacy terminal set
-  // (ids the old code marked processed even though they never reached a day shard). Nothing in
-  // it is ever retired; the ladder only spaces the next attempt out.
-  const retryPool = [...new Set([...dropped, ...Object.keys(noSongAttempts)])].sort();
+  // (ids the old code marked processed even though they had no coverage). Zero-song
+  // verdicts stay eligible by the normal ladder until a positive import covers them.
+  const retryPool = [...new Set([...dropped, ...Object.keys(noSongAttempts)])]
+    .filter((videoId) => !coveredByImports.has(videoId)).sort();
   const nextEligibleMs = (videoId) => retryEligibleMs(noSongAttempts[videoId], videoId, RETRY_LADDER_MINUTES);
   // A reported id is retried immediately: it skips the cooldown entirely.
   const noSongRetryDue = (videoId) =>
