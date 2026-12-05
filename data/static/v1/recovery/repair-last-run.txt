@@ -1,17 +1,17 @@
-STATIC_REPAIR_PASS_BEGIN pass=1/1 at=2026-12-05T00:25:37Z
-[static-repair] processed=44193 published=31598 unpublished=12595 retryPool=30357 repairable=30357 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=418 [static-repair] retryDue=29899 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
+STATIC_REPAIR_PASS_BEGIN pass=1/1 at=2026-12-05T00:58:56Z
+[static-repair] processed=44196 published=31601 unpublished=12595 retryPool=30373 repairable=30373 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=412 [static-repair] retryDue=29893 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
 
 > daily-song-list@1.0.0 static:update
 > node scripts/static/collect-and-build.js
 
-[mygit:success] snapshots=1/1 rawItems=548 items=548 errors=0
-[static-update] inspection_eligible=373 cooling=0 unqueued_retry_due=17051 selected=0
-[static-update] snapshot=20261205T001350Z processed=0/0 pending=373 videos=27078 songs=349419
+[mygit:success] snapshots=1/1 rawItems=557 items=557 errors=0
+[static-update] inspection_eligible=357 cooling=0 unqueued_retry_due=17055 selected=0
+[static-update] snapshot=20261205T004320Z processed=0/0 pending=357 videos=27080 songs=349442
 
 > daily-song-list@1.0.0 static:validate
 > node scripts/static/validate-static.js
 
-STATIC_DATA_OK videos=27078 songs=349419 processed=44193 pending=373
-[static-repair] processed=44193 published=31598 unpublished=12595 retryPool=30357 repairable=30357 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=433 [static-repair] retryDue=29899 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
+STATIC_DATA_OK videos=27080 songs=349442 processed=44196 pending=357
+[static-repair] processed=44196 published=31601 unpublished=12595 retryPool=30373 repairable=30373 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=417 [static-repair] retryDue=29899 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
 STATIC_REPAIR_PASS_END pass=1 dropped=29899
-STATIC_REPAIR_RUN_STATUS status=ok at=2026-12-05T00:28:49Z
+STATIC_REPAIR_RUN_STATUS status=ok at=2026-12-05T01:03:06Z
