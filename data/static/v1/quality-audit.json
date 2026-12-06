@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-04T13:21:54.424Z",
+  "generatedAt": "2026-12-06T14:01:08.118Z",
   "schemaVersion": 1,
   "policy": "quarantine/dedupe/normalize derived pages only; retain unmodified days/* and state.json",
-  "inputVideos": 32126,
-  "inputOccurrences": 353133,
-  "visibleVideos": 26983,
-  "visibleOccurrences": 348166,
-  "quarantinedOccurrences": 4111,
+  "inputVideos": 32606,
+  "inputOccurrences": 358801,
+  "visibleVideos": 27463,
+  "visibleOccurrences": 353809,
+  "quarantinedOccurrences": 4113,
   "quarantinedVideos": 3126,
-  "deduplicatedOccurrences": 832,
+  "deduplicatedOccurrences": 854,
   "artistCatalogArchivedVideos": 3,
-  "artistCatalogNormalizedOccurrences": 82,
-  "artistCatalogArchivedOccurrences": 24,
-  "normalizedArtistOccurrences": 479,
-  "normalizedReleaseMetadataOccurrences": 1556,
+  "artistCatalogNormalizedOccurrences": 83,
+  "artistCatalogArchivedOccurrences": 25,
+  "normalizedArtistOccurrences": 480,
+  "normalizedReleaseMetadataOccurrences": 1594,
   "repairedDateCreditOccurrences": 0,
-  "repairedStructuredCreditOccurrences": 2998,
+  "repairedStructuredCreditOccurrences": 3004,
   "repairedKnownSourceCreditOccurrences": 153,
   "byReason": {
     "prayer_broadcast_timeline": 1497,
@@ -31,9 +31,9 @@
     "unrelated_talk_show_listing": 159,
     "reused_description_across_unrelated_channels": 887,
     "confirmed_chat_segment_label": 1,
-    "confirmed_stream_start_marker": 51,
+    "confirmed_stream_start_marker": 53,
     "reviewed_non_song_chapter_in_numbered_setlist": 29,
-    "outside_official_release_catalog": 24,
+    "outside_official_release_catalog": 25,
     "dated_future_stream_announcement": 7,
     "confirmed_stream_technical_note": 1,
     "bible_verse_broadcast": 4,
@@ -2843,6 +2843,19 @@
       "quarantinedOccurrences": 0,
       "deduplicatedOccurrences": 2,
       "byReason": {},
+      "artistCatalogArchivedOccurrences": 1
+    },
+    "2026-12-04": {
+      "quarantinedOccurrences": 0,
+      "deduplicatedOccurrences": 6,
+      "byReason": {}
+    },
+    "2026-12-05": {
+      "quarantinedOccurrences": 2,
+      "deduplicatedOccurrences": 16,
+      "byReason": {
+        "confirmed_stream_start_marker": 2
+      },
       "artistCatalogArchivedOccurrences": 1
     },
     "2024-10-20": {
@@ -17120,6 +17133,31 @@
       "quarantinedOccurrences": 0,
       "deduplicatedOccurrences": 1
     },
+    "xBnn7I4cGXk": {
+      "quarantinedOccurrences": 0,
+      "deduplicatedOccurrences": 5
+    },
+    "_QTdWSpnwfk": {
+      "quarantinedOccurrences": 0,
+      "deduplicatedOccurrences": 1
+    },
+    "feD1ZbkZykc": {
+      "quarantinedOccurrences": 0,
+      "deduplicatedOccurrences": 0,
+      "artistCatalogArchivedOccurrences": 1
+    },
+    "NOa5ljJiOec": {
+      "quarantinedOccurrences": 0,
+      "deduplicatedOccurrences": 16
+    },
+    "Yc0D2KaObx4": {
+      "quarantinedOccurrences": 1,
+      "deduplicatedOccurrences": 0
+    },
+    "4LX-Pvh_km0": {
+      "quarantinedOccurrences": 1,
+      "deduplicatedOccurrences": 0
+    },
     "ewbrnwMJUcQ": {
       "quarantinedOccurrences": 0,
       "deduplicatedOccurrences": 2
@@ -19424,16 +19462,16 @@
   ],
   "artistCatalogGate": {
     "artistCount": 1,
-    "normalizedOccurrences": 82,
-    "archivedOccurrences": 24,
+    "normalizedOccurrences": 83,
+    "archivedOccurrences": 25,
     "artists": [
       {
         "artistId": "kasamura-tota",
         "officialName": "傘村トータ",
         "maxUniqueTitles": 65,
         "publishedUniqueTitleCount": 32,
-        "archivedOccurrences": 24,
-        "archivedUniqueTitleCount": 17
+        "archivedOccurrences": 25,
+        "archivedUniqueTitleCount": 18
       }
     ]
   }
