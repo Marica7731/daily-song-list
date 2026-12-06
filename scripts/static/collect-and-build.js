@@ -88,7 +88,7 @@ async function main() {
   const priorityIds = requestedInspectionPriorityIds();
   const retryOptions = { ladder: retryLadderMinutes(), retryPriorityIds: REPAIR_MODE ? priorityIds : [] };
   enqueueSnapshot(state, source, NOW, retryOptions);
-  const channelSetlistImports = reconcileChannelSetlistImports(state, DATA_ROOT);
+  const channelSetlistImports = reconcileChannelSetlistImports(state, DATA_ROOT, priorityIds);
   const { readyQueue, coolingCount, unqueuedDue } = inspectionEligibility(state, NOW.getTime(), retryOptions);
   const batch = selectInspectionBatch(readyQueue, VIDEO_LIMIT, NOW, priorityIds);
   console.log(`[static-update] inspection_eligible=${readyQueue.length} cooling=${coolingCount} unqueued_retry_due=${unqueuedDue} selected=${batch.length}`);
@@ -936,14 +936,20 @@ function readChannelSetlistImports(dataRoot = DATA_ROOT) {
   });
 }
 
-function reconcileChannelSetlistImports(state, dataRoot = DATA_ROOT) {
+function reconcileChannelSetlistImports(state, dataRoot = DATA_ROOT, priorityVideoIds = []) {
   const imports = readChannelSetlistImports(dataRoot);
-  const audited = new Set(imports.flatMap((entry) => entry.auditedVideoIds));
-  if (audited.size) {
-    state.processedVideoIds = [...new Set([...(state.processedVideoIds || []), ...audited])].sort();
-    state.queue = (state.queue || []).filter((candidate) => !audited.has(String(candidate?.videoId || "")));
-    state.noSongAttempts = { ...(state.noSongAttempts || {}) };
-    for (const videoId of audited) delete state.noSongAttempts[videoId];
+  const positive = new Set(imports.flatMap(({ videos }) => videos.map(({ videoId }) => videoId)));
+  const priority = new Set(priorityVideoIds);
+  if (positive.size) {
+    state.processedVideoIds = [...new Set([...(state.processedVideoIds || []), ...positive])].sort();
+    // A previous audit with no setlist must not erase pending work or its retry clock.
+    // Preserve already seeded native repair requests and manual inspections, including
+    // metadata repair on older day shards for a video also present in an import.
+    state.queue = (state.queue || []).filter((candidate) => {
+      const id = String(candidate?.videoId || "");
+      return !positive.has(id) || priority.has(id) ||
+        candidate?.sourceGroup === REPAIR_SOURCE_GROUP || Object.hasOwn(state.noSongAttempts || {}, id);
+    });
   }
   state.channelSetlistImports = imports.map((entry) => ({ path: entry.path, ...entry.summary }));
   return imports;
