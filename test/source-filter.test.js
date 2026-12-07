@@ -696,3 +696,14 @@ function video(videoId, channelName, title) {
     songs: [{ title, artist: "未記載", seconds: 1, time: "0:00:01" }],
   };
 }
+
+test("keeps the documented LENA PARK rendition without admitting English glosses", () => {
+  const raw = "11:45 祈り〜You Raise Me Up〜";
+  for (const title of ["祈り〜You Raise Me Up〜", "祈り～You Raise Me Up", "祈り~You Raise Me Up"]) {
+    const song = { title, artist: "LENA PARK", raw };
+    assert.equal(isBlockedSongEntry(song), false);
+    assert.equal(isLikelyNonSongEntry(song), false);
+  }
+  assert.equal(isBlockedSongEntry({ title: "祈り〜You Raise Me Up〜", artist: "Amusement Park", raw }), true);
+  assert.equal(isLikelyNonSongEntry({ title: "告知", artist: "LENA PARK", raw: "11:44 告知" }), true);
+});
