@@ -1,17 +1,29 @@
-STATIC_REPAIR_PASS_BEGIN pass=1/1 at=2026-12-11T12:41:34Z
-[static-repair] processed=45656 published=33061 unpublished=12595 retryPool=32692 repairable=32692 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=299 [static-repair] retryDue=32143 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
+STATIC_REPAIR_PASS_BEGIN pass=1/1 at=2026-12-11T13:26:18Z
+[static-repair] processed=45660 published=33065 unpublished=12595 retryPool=32693 repairable=32693 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=302 [static-repair] retryDue=32155 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
 
 > daily-song-list@1.0.0 static:update
 > node scripts/static/collect-and-build.js
 
-[mygit:success] snapshots=1/1 rawItems=508 items=508 errors=0
-[static-update] inspection_eligible=248 cooling=0 unqueued_retry_due=19387 selected=0
-[static-update] snapshot=20261211T122540Z processed=0/0 pending=248 videos=28529 songs=366427
+[mygit:success] snapshots=1/1 rawItems=482 items=482 errors=0
+[static-update] inspection_eligible=251 cooling=0 unqueued_retry_due=19399 selected=12
+[static-update] video=kz7C_eHPK0g result=selected songs=6
+[static-update] video=gNg5mVutKxA result=selected songs=10
+[static-update] video=o-ySuE-kYLc result=selected songs=6
+[static-update] video=DRWzxf4ixqI result=no_timestamp_candidates songs=0
+[static-update] video=cOLDBPFpFGk result=selected songs=11
+[static-update] video=z1Eq-0vHbJQ result=no_timestamp_candidates songs=0
+[static-update] video=9dclpokoc3U result=no_timestamp_candidates songs=0
+[static-update] video=Co-a05YiuSo result=no_timestamp_candidates songs=0
+[static-update] video=4zdZ1KnbiGc result=selected songs=11
+[static-update] video=UskxoWHenb8 result=no_timestamp_candidates songs=0
+[static-update] video=QuyV4kSR6LI result=no_timestamp_candidates songs=0
+[static-update] video=c8TsPFOB9zI result=no_timestamp_candidates songs=0
+[static-update] snapshot=20261211T131609Z processed=12/12 pending=239 videos=28538 songs=366517
 
 > daily-song-list@1.0.0 static:validate
 > node scripts/static/validate-static.js
 
-STATIC_DATA_OK videos=28529 songs=366427 processed=45656 pending=248
-[static-repair] processed=45656 published=33061 unpublished=12595 retryPool=32692 repairable=32692 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=308 [static-repair] retryDue=32145 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
-STATIC_REPAIR_PASS_END pass=1 dropped=32145
-STATIC_REPAIR_RUN_STATUS status=ok at=2026-12-11T12:45:07Z
+STATIC_DATA_OK videos=28538 songs=366517 processed=45665 pending=239
+[static-repair] processed=45665 published=33070 unpublished=12595 retryPool=32700 repairable=32700 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=299 [static-repair] retryDue=32157 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
+STATIC_REPAIR_PASS_END pass=1 dropped=32157
+STATIC_REPAIR_RUN_STATUS status=ok at=2026-12-11T13:29:56Z
