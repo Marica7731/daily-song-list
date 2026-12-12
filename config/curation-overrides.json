@@ -103812,6 +103812,70 @@
       "reviewedBy": "dot",
       "reviewedAt": "2026-12-02T16:15:00+08:00",
       "note": "The 1:45:50 mark celebrates reaching 900 subscribers, between two credited acoustic songs. Keep all other 11 performers, starts and original text."
+    },
+    {
+      "action": "replace_entry",
+      "videoId": "NQ1bP4bhSK8",
+      "seconds": 6038,
+      "occurrenceId": "NQ1bP4bhSK8:UgyMSM9a_VGN49V2ygl4AaABAg:6038:13363408d167884b",
+      "sourceId": "UgyMSM9a_VGN49V2ygl4AaABAg",
+      "sourceHash": "0d8b77a90c8ab2e377460b2f5450c0050633cad3c0b3c8da5833b4b02044f95e",
+      "rawHash": "13363408d167884bf7db07e32121dfb247722360b710a0c693ed926ebc557137",
+      "reason": "Source has entry 8, start 1:40:38, then YOASOBI’s アンコール. The :38 seconds were copied into the title.",
+      "reviewedAt": "2026-12-04T04:30:00.000Z",
+      "reviewedBy": "dot",
+      "replacement": {
+        "title": "アンコール",
+        "artist": "YOASOBI"
+      }
+    },
+    {
+      "action": "replace_entry",
+      "videoId": "8eEQmdnXKKo",
+      "seconds": 829,
+      "occurrenceId": "8eEQmdnXKKo:UgxW4BH89zXDNx4nXYF4AaABAg:829:3cb12de25c404755",
+      "sourceId": "UgxW4BH89zXDNx4nXYF4AaABAg",
+      "sourceHash": "11c10aa22cce546036a3f8156f2450998fc0bc8f3f9ecf8a6e31ce1f900d2503",
+      "rawHash": "3cb12de25c404755deb5663b24e0b1736d1f754f294eafbd5523f9c4d81d0691",
+      "reason": "Original line explicitly names 8.32; the decimal point is part of the official title and not enumeration. https://www.youtube.com/watch?v=k8xwVW7ksTE",
+      "reviewedAt": "2026-12-04T04:30:00.000Z",
+      "reviewedBy": "dot",
+      "replacement": {
+        "title": "8.32",
+        "artist": "*Luna feat. v flower"
+      }
+    },
+    {
+      "action": "replace_entry",
+      "videoId": "1cAVAK38fAA",
+      "seconds": 985,
+      "occurrenceId": "1cAVAK38fAA:112:985",
+      "sourceId": "Ugy1dxbx1GDbqt5pdQ94AaABAg",
+      "sourceHash": "04900d893570c4e8f348eaf03e3369a3b8df820041c17c4844d1a228a23f2275",
+      "rawHash": "0fa416bcffeb044316e7dfb017ad4096b6ac63aaefadedad2460a32052be67ea",
+      "reason": "The last part of 16:25 was prepended to the title. The numbered raw cue identifies the true song 366日 and artist HY.",
+      "reviewedAt": "2026-12-04T04:30:00.000Z",
+      "reviewedBy": "dot",
+      "replacement": {
+        "title": "366日",
+        "artist": "HY"
+      }
+    },
+    {
+      "action": "replace_entry",
+      "videoId": "rtiMV_M5QtI",
+      "seconds": 565,
+      "occurrenceId": "rtiMV_M5QtI:64:565",
+      "sourceId": "UgxKqLbHit0oeVM8GJF4AaABAg",
+      "sourceHash": "70f7da4b10cfcb42fcdb53f231cbc6ccf2dfa0f9028649f843dd03808e2ff8c8",
+      "rawHash": "e6433561ba5501c4797e6e127649b20c11c415fb77bae6f97cc2fa6fd589bc4d",
+      "reason": "The last part of 9:25 was prepended to the creator’s own song Leakage. Retain the original release artist.",
+      "reviewedAt": "2026-12-04T04:30:00.000Z",
+      "reviewedBy": "dot",
+      "replacement": {
+        "title": "Leakage",
+        "artist": "Ibuki"
+      }
     }
   ],
   "updatedAt": "2026-10-28T22:03:17.561Z",
