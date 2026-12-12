@@ -15,6 +15,7 @@ const {
   loadCurationContext,
 } = require("../curation");
 const { cleanStaticVideos } = require("./quality-guard");
+const { readChannelSetlistImports, importedSetlistVideoIds } = require("./channel-setlist-imports");
 const { createBlockedSourceMatcher, loadEffectiveBlocklist } = require("../blocked-vtuber-utils");
 const { inspectionEligibility, isRetryDue, retryLadderMinutes } = require("./no-song-retry");
 const { buildQualityReview } = require("./quality-review");
@@ -868,82 +869,14 @@ function writeSearch(dataRoot, entities, now, maxShardBytes) {
   writeJson(path.join(dataRoot, "search", "manifest.json"), { schemaVersion: 1, generatedAt: now.toISOString(), shards });
 }
 
-function readChannelSetlistImports(dataRoot = DATA_ROOT) {
-  const importsRoot = path.join(dataRoot, "imports");
-  if (!fs.existsSync(importsRoot)) return [];
-  if (!fs.statSync(importsRoot).isDirectory()) throw new Error("channel setlist imports root is not a directory");
-  const files = fs.readdirSync(importsRoot)
-    .filter((name) => name.endsWith(".json") && name !== "inspection-priority-ids.json")
-    .sort();
-  return files.map((name) => {
-    const payload = readJson(path.join(importsRoot, name));
-    if (payload.schemaVersion !== 1 || payload.kind !== "channel-setlists") {
-      throw new Error(`unsupported channel setlist import: ${name}`);
-    }
-    if (!payload.summary || !Array.isArray(payload.videos) || !Array.isArray(payload.audits)) {
-      throw new Error(`incomplete channel setlist import: ${name}`);
-    }
-    const summary = payload.summary;
-    const candidateCount = Number(summary.candidateCount);
-    const inspectedCount = Number(summary.inspectedCount);
-    const setlistVideoCount = Number(summary.setlistVideoCount);
-    const auditCount = Number(summary.auditCount);
-    const occurrenceCount = Number(summary.occurrenceCount);
-    const noSongCount = Number(summary.noSongCount);
-    const failedCount = Number(summary.failedCount);
-    const auditedVideoIds = payload.audits.map((audit) => String(audit?.videoId || ""));
-    const videoIds = payload.videos.map((video) => String(video?.videoId || ""));
-    const actualOccurrenceCount = payload.videos.reduce(
-      (total, video) => total + (Array.isArray(video?.songs) ? video.songs.length : 0),
-      0,
-    );
-    const actualNoSongCount = payload.audits.filter(
-      (audit) => Number(audit?.selectedSongCount || 0) === 0 && audit?.result !== "fetch_error",
-    ).length;
-    const auditedIdSet = new Set(auditedVideoIds);
-    if (!Number.isInteger(candidateCount) || candidateCount <= 0 ||
-        inspectedCount !== candidateCount || auditCount !== candidateCount ||
-        payload.audits.length !== candidateCount || new Set(auditedVideoIds).size !== candidateCount ||
-        auditedVideoIds.some((id) => !/^[A-Za-z0-9_-]{11}$/u.test(id))) {
-      throw new Error(`channel setlist audit coverage mismatch: ${name}`);
-    }
-    if (summary.allCandidatesAccounted !== true || failedCount !== 0 ||
-        payload.audits.some((audit) => audit?.result === "fetch_error")) {
-      throw new Error(`channel setlist import contains failed candidates: ${name}`);
-    }
-    if (setlistVideoCount !== payload.videos.length || occurrenceCount !== actualOccurrenceCount ||
-        noSongCount !== actualNoSongCount ||
-        payload.videos.some((video) => !Array.isArray(video?.songs) || !video.songs.length)) {
-      throw new Error(`channel setlist summary mismatch: ${name}`);
-    }
-    if (videoIds.some((id) => !auditedIdSet.has(id)) || new Set(videoIds).size !== videoIds.length) {
-      throw new Error(`channel setlist videos do not match audits: ${name}`);
-    }
-    const videos = payload.videos.map((video) => ({
-      ...video,
-      watchUrl: `https://www.youtube.com/watch?v=${video.videoId}`,
-      keyword: "",
-      keywords: unique([...(video.keywords || []), ...(video.matchedKeywords || [])]),
-      sourceSnapshotId: payload.source?.runId ? `channel-setlist:${payload.source.runId}` : "",
-      sourceCapturedAt: payload.generatedAt || "",
-      songs: video.songs.map((song, index) => ({
-        ...song,
-        index: Number(song.index) || index + 1,
-        occurrenceId: `${video.videoId}:${Number(song.seconds) || 0}:${Number(song.index) || index + 1}`,
-      })),
-    }));
-    return { path: `imports/${name}`, summary, auditedVideoIds, videos };
-  });
-}
-
 function reconcileChannelSetlistImports(state, dataRoot = DATA_ROOT) {
   const imports = readChannelSetlistImports(dataRoot);
-  const audited = new Set(imports.flatMap((entry) => entry.auditedVideoIds));
-  if (audited.size) {
-    state.processedVideoIds = [...new Set([...(state.processedVideoIds || []), ...audited])].sort();
-    state.queue = (state.queue || []).filter((candidate) => !audited.has(String(candidate?.videoId || "")));
+  const imported = importedSetlistVideoIds(imports);
+  if (imported.size) {
+    state.processedVideoIds = [...new Set([...(state.processedVideoIds || []), ...imported])].sort();
+    state.queue = (state.queue || []).filter((candidate) => !imported.has(String(candidate?.videoId || "")));
     state.noSongAttempts = { ...(state.noSongAttempts || {}) };
-    for (const videoId of audited) delete state.noSongAttempts[videoId];
+    for (const videoId of imported) delete state.noSongAttempts[videoId];
   }
   state.channelSetlistImports = imports.map((entry) => ({ path: entry.path, ...entry.summary }));
   return imports;
