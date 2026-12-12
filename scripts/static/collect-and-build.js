@@ -21,6 +21,7 @@ const { buildQualityReview } = require("./quality-review");
 const { canonicalizeStaticSong, shouldPublishStaticSong } = require("./yorushika-catalog");
 
 const { loadReviewedSetlistAdditions, applyReviewedSetlistAdditions } = require("./reviewed-setlist-additions");
+const reviewedVideoChannelIdentities = new Map(require("./reviewed-video-channel-identities.json").map((row) => [row.videoId, row]));
 
 const ROOT = path.resolve(__dirname, "../..");
 const REVIEWED_SETLIST_ADDITIONS_PATH = path.join(ROOT, "config/reviewed-static-setlist-additions.json");
@@ -419,10 +420,28 @@ function normalizeVideo(detail, candidate, now) {
   };
 }
 
+function applyReviewedChannelIdentity(video) {
+  const identity = reviewedVideoChannelIdentities.get(video.videoId);
+  if (!identity || video.channelId || video.channelHandle || video.publishedAt !== identity.publishedAt) return video;
+  const songs = video.songs || [];
+  if (songs.length !== identity.expectedOccurrenceIds.length
+      || !songs.every((song, index) => song.occurrenceId === identity.expectedOccurrenceIds[index]
+        && song.sourceHash === identity.expectedSourceHash)) return video;
+  // This changes only the derived channel association. Badge hydration remains separate.
+  return {
+    ...video,
+    channelId: identity.channelId,
+    channelHandle: identity.channelHandle,
+    channelUrl: identity.channelUrl,
+  };
+}
+
 function buildStaticSite(dataRoot, state, now, options = {}) {
   const channelSetlistImports = options.channelSetlistImports || readChannelSetlistImports(dataRoot);
   const curationContext = loadCurationContext();
-  const baselineVideos = readDayVideos(dataRoot, channelSetlistImports, curationContext).filter((video) => !isStaticBlockedChannel(video));
+  const baselineVideos = readDayVideos(dataRoot, channelSetlistImports, curationContext)
+    .map(applyReviewedChannelIdentity)
+    .filter((video) => !isStaticBlockedChannel(video));
   const additions = loadReviewedSetlistAdditions(REVIEWED_SETLIST_ADDITIONS_PATH);
   const inputVideos = additions.length ? applyReviewedSetlistAdditions(baselineVideos, additions, {
     project: (video, songs) => curatePublishedVideo({ ...video, songs }, curationContext).songs,

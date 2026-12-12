@@ -230,6 +230,54 @@ test("static pipeline emits resumable today/3d/7d/30d/all shards and explicit ga
 
 
 
+
+test("exact reviewed video identity preserves source occurrences without granting a badge", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "dsl-reviewed-video-identity-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const dataRoot = path.join(root, "data/static/v1");
+  fs.mkdirSync(path.join(dataRoot, "days"), { recursive: true });
+  const [identity] = require("../scripts/static/reviewed-video-channel-identities.json");
+  const song = identity.expectedOccurrenceIds.map((occurrenceId, i) => ({
+    occurrenceId, seconds: Number(occurrenceId.split(":").at(-1)),
+    time: "0:00:00", title: "CANDY CANDY", artist: "きゃりーぱみゅぱみゅ",
+    raw: "0:00:00 CANDY CANDY / きゃりーぱみゅぱみゅ",
+    sourceId: "fixture-source", sourceHash: identity.expectedSourceHash,
+  }));
+  const legacy = {
+    videoId: identity.videoId, title: "reviewed legacy karaoke", channelName: "Kyoka Ch. -響架-",
+    channelId: "", channelHandle: "", publishedAt: identity.publishedAt, songs: song,
+    watchUrl: "https://www.youtube.com/watch?v=" + identity.videoId,
+  };
+  const controls = [
+    { ...legacy, videoId: "OtherKt0001" },
+    { ...legacy, channelId: "UC0000000000000000000000" },
+    { ...legacy, songs: song.map((entry, i) => i === 0 ? { ...entry, sourceHash: "different" } : entry) },
+  ];
+  const now = new Date("2026-09-26T00:00:00.000Z");
+  const inputPath = path.join(dataRoot, "days/2026-09-25.json");
+  const sourcePath = (videoId) => path.join(dataRoot, "sources", videoId.slice(0, 2), videoId + ".json");
+  const assertSource = (videos, videoId) => {
+    const raw = JSON.stringify({ schemaVersion: 1, day: "2026-09-25", videos });
+    fs.writeFileSync(inputPath, raw);
+    buildStaticSite(dataRoot, initialState(now), now);
+    assert.equal(fs.readFileSync(inputPath, "utf8"), raw);
+    return JSON.parse(fs.readFileSync(sourcePath(videoId), "utf8"));
+  };
+  const published = assertSource([legacy, controls[0]], legacy.videoId);
+  assert.equal(published.channelId, identity.channelId);
+  assert.equal(published.channelHandle, identity.channelHandle);
+  assert.equal(published.collected, false);
+  assert.deepEqual(published.songs.map((entry) => [entry.occurrenceId, entry.seconds, entry.sourceId, entry.sourceHash]),
+    song.map((entry) => [entry.occurrenceId, entry.seconds, entry.sourceId, entry.sourceHash]));
+  assert.equal(JSON.parse(fs.readFileSync(sourcePath(controls[0].videoId), "utf8")).channelId, "");
+  const rank = JSON.parse(fs.readFileSync(path.join(dataRoot, "rankings/all/vtubers/page-0001.json"), "utf8"));
+  const kyoka = rank.items.find((item) => item.channelId === identity.channelId);
+  assert.equal(kyoka.collected, false);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dataRoot, kyoka.detailPath), "utf8")).collected, false);
+  assert.equal(assertSource([controls[1]], legacy.videoId).channelId, controls[1].channelId);
+  assert.equal(assertSource([controls[2]], legacy.videoId).channelId, "");
+});
+
 test("calendar ranges stay byte-stable through a Shanghai day", () => {
   const morning = new Date("2026-10-06T00:00:00.000Z");
   const evening = new Date("2026-10-06T10:00:00.000Z");
