@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "status": "REVIEW_ONLY_NO_AUTO_DELETION",
-  "generatedAt": "2026-12-07T19:14:03.179Z",
-  "scannedVideoCount": 27782,
-  "scannedOccurrenceCount": 357447,
+  "generatedAt": "2026-12-12T22:58:47.754Z",
+  "scannedVideoCount": 28883,
+  "scannedOccurrenceCount": 370751,
   "scannedDays": [
     {
       "date": "2022-10-13",
@@ -1852,7 +1852,7 @@
     },
     {
       "date": "2026-12-01",
-      "occurrences": 2027,
+      "occurrences": 2047,
       "quarantinedOccurrences": 1
     },
     {
@@ -1862,12 +1862,12 @@
     },
     {
       "date": "2026-12-03",
-      "occurrences": 2245,
+      "occurrences": 2726,
       "quarantinedOccurrences": 0
     },
     {
       "date": "2026-12-04",
-      "occurrences": 2524,
+      "occurrences": 2653,
       "quarantinedOccurrences": 0
     },
     {
@@ -1877,21 +1877,46 @@
     },
     {
       "date": "2026-12-06",
-      "occurrences": 3004,
+      "occurrences": 3141,
       "quarantinedOccurrences": 3
     },
     {
       "date": "2026-12-07",
-      "occurrences": 956,
+      "occurrences": 2055,
       "quarantinedOccurrences": 0
+    },
+    {
+      "date": "2026-12-08",
+      "occurrences": 2368,
+      "quarantinedOccurrences": 1
+    },
+    {
+      "date": "2026-12-09",
+      "occurrences": 2717,
+      "quarantinedOccurrences": 0
+    },
+    {
+      "date": "2026-12-10",
+      "occurrences": 2176,
+      "quarantinedOccurrences": 1
+    },
+    {
+      "date": "2026-12-11",
+      "occurrences": 2614,
+      "quarantinedOccurrences": 0
+    },
+    {
+      "date": "2026-12-12",
+      "occurrences": 1563,
+      "quarantinedOccurrences": 1
     }
   ],
   "byReason": {
-    "possible_unparsed_credits": 740,
-    "possible_activity_chapter": 246,
-    "possible_date_as_artist": 193,
+    "possible_unparsed_credits": 749,
+    "possible_activity_chapter": 259,
+    "possible_date_as_artist": 208,
     "possible_release_metadata_as_artist": 209,
-    "possible_spoken_section": 21,
+    "possible_spoken_section": 24,
     "possible_promotion_as_song": 6
   },
   "candidates": [
@@ -2164,6 +2189,28 @@
       "title": "〜2026/11",
       "artist": "日",
       "raw": "20:00〜2026/11/8(日)",
+      "sourceHash": "cdec6c14d1329a154e0ff835645193207ec379a899131c890584718a8acc4191",
+      "count": 11,
+      "sample": [
+        {
+          "videoId": "atpxH897K4M",
+          "channelName": "兎姫乃もも",
+          "publishedAt": "2026-11-04T11:02:08.328Z"
+        },
+        {
+          "videoId": "JA8Qtgwqyuo",
+          "channelName": "兎姫乃もも",
+          "publishedAt": "2026-11-11T11:11:40.157Z"
+        }
+      ],
+      "videoCount": 11,
+      "channelCount": 1
+    },
+    {
+      "reason": "possible_date_as_artist",
+      "title": "〜2026/11",
+      "artist": "日",
+      "raw": "20:00〜2026/11/8(日)",
       "sourceHash": "307557ae07949706440b0a1d56efae3e98bd033dfce7e2ab2e7c512ca0525417",
       "count": 10,
       "sample": [
@@ -2179,28 +2226,6 @@
         }
       ],
       "videoCount": 10,
-      "channelCount": 1
-    },
-    {
-      "reason": "possible_date_as_artist",
-      "title": "〜2026/11",
-      "artist": "日",
-      "raw": "20:00〜2026/11/8(日)",
-      "sourceHash": "cdec6c14d1329a154e0ff835645193207ec379a899131c890584718a8acc4191",
-      "count": 8,
-      "sample": [
-        {
-          "videoId": "atpxH897K4M",
-          "channelName": "兎姫乃もも",
-          "publishedAt": "2026-11-04T11:02:08.328Z"
-        },
-        {
-          "videoId": "JA8Qtgwqyuo",
-          "channelName": "兎姫乃もも",
-          "publishedAt": "2026-11-11T11:11:40.157Z"
-        }
-      ],
-      "videoCount": 8,
       "channelCount": 1
     },
     {
@@ -2337,6 +2362,28 @@
     },
     {
       "reason": "possible_date_as_artist",
+      "title": "〜2026/11",
+      "artist": "日",
+      "raw": "20:00〜2026/11/8(日)",
+      "sourceHash": "fc95988ac30d5eb4ee7d9d8d1662ffb7b53f9be2655411980630d1286260b9e9",
+      "count": 3,
+      "sample": [
+        {
+          "videoId": "P0RpSumJDlk",
+          "channelName": "兎姫乃もも",
+          "publishedAt": "2026-12-03T11:11:22.713Z"
+        },
+        {
+          "videoId": "FGcxIwBhUoM",
+          "channelName": "兎姫乃もも",
+          "publishedAt": "2026-12-07T11:30:44.082Z"
+        }
+      ],
+      "videoCount": 3,
+      "channelCount": 1
+    },
+    {
+      "reason": "possible_date_as_artist",
       "title": "~11",
       "artist": "土",
       "raw": "19:00～11/28(土)",
@@ -2352,6 +2399,28 @@
           "videoId": "L_roDORdI1Y",
           "channelName": "Usapi Ch. 桃川うさぴ",
           "publishedAt": "2026-10-20T13:04:20.900Z"
+        }
+      ],
+      "videoCount": 2,
+      "channelCount": 1
+    },
+    {
+      "reason": "possible_date_as_artist",
+      "title": "~12",
+      "artist": "木",
+      "raw": "21:00～12/31(木)",
+      "sourceHash": "73b3690ad6e7a3f7e56f44c36f3bad43c37fcb29c163eab466bb35c32fca42ee",
+      "count": 2,
+      "sample": [
+        {
+          "videoId": "s82XoYXifjE",
+          "channelName": "姫咲ゆめの - Himesaki Yumeno - / vortex Artist",
+          "publishedAt": "2026-11-08T19:25:15.947Z"
+        },
+        {
+          "videoId": "jLxrKxm5nrk",
+          "channelName": "姫咲ゆめの - Himesaki Yumeno - / vortex Artist",
+          "publishedAt": "2026-12-08T18:15:18.078Z"
         }
       ],
       "videoCount": 2,
@@ -6285,40 +6354,6 @@
       ],
       "videoCount": 1,
       "channelCount": 1
-    },
-    {
-      "reason": "possible_activity_chapter",
-      "title": "終わりの挨拶",
-      "artist": "",
-      "raw": "4:01:02 ✦終わりの挨拶",
-      "sourceHash": "92b6fa87c927deee39a62344427ff375df09040a4871b5d17b7862ac70f32c01",
-      "count": 1,
-      "sample": [
-        {
-          "videoId": "U2eieZqURtM",
-          "channelName": "夜空ねこ / Yozora Neko",
-          "publishedAt": "2026-11-30T03:39:56.075Z"
-        }
-      ],
-      "videoCount": 1,
-      "channelCount": 1
-    },
-    {
-      "reason": "possible_activity_chapter",
-      "title": "はじめの挨拶",
-      "artist": "",
-      "raw": "⁅00:00:02⁆🦊はじめの挨拶",
-      "sourceHash": "8c76ab038a6ca8bb41ca2564ea3714fadf210d385d1b17d5cbd8fed8698f651d",
-      "count": 1,
-      "sample": [
-        {
-          "videoId": "xH3to9XdU4c",
-          "channelName": "狐花てん -Ten Kitsunebana-",
-          "publishedAt": "2026-12-01T13:11:59.833Z"
-        }
-      ],
-      "videoCount": 1,
-      "channelCount": 1
     }
   ],
   "mixedStructuredSetlistSources": [
@@ -6473,6 +6508,83 @@
           "title": "Dancing stars on me!",
           "artist": "μ's",
           "raw": "00:17:33 03. Dancing stars on me! / μ's"
+        }
+      ]
+    },
+    {
+      "videoId": "4KFkB3KRIrw",
+      "channelName": "心恋音むいる / Kokone Muiru【ベルプロ】",
+      "publishedAt": "2026-12-11T00:30:36.403Z",
+      "sourceHash": "f6b2d0063267abc0107285c9b466134f043cf9a64067cf26d858fe2217d36748",
+      "total": 49,
+      "explicitNumberedSongs": 15,
+      "knownArtistRows": 18,
+      "unknownNonNumberedRows": 31,
+      "unknownExamples": [
+        {
+          "title": "開幕",
+          "raw": "00:03:34 開幕"
+        },
+        {
+          "title": "昨日のなちむちおならコラボは延期",
+          "raw": "00:04:44 昨日のなちむちおならコラボは延期"
+        },
+        {
+          "title": "緊急3Dリサイタル",
+          "raw": "┗00:05:46 緊急3Dリサイタル"
+        },
+        {
+          "title": "ガチ恋口上に戸惑ってた運営ちゃん",
+          "raw": "00:07:07 ガチ恋口上に戸惑ってた運営ちゃん"
+        },
+        {
+          "title": "朝ごはんはパン",
+          "raw": "┣00:13:48 朝ごはんはパン"
+        },
+        {
+          "title": "昭和画質にしてみる",
+          "raw": "┗00:19:11 昭和画質にしてみる"
+        },
+        {
+          "title": "いろんな昭和フィルター",
+          "raw": "┣00:22:19 いろんな昭和フィルター"
+        },
+        {
+          "title": "残像が見える",
+          "raw": "┣00:23:42 残像が見える"
+        },
+        {
+          "title": "男に憤慨",
+          "raw": "┗00:30:41 男に憤慨"
+        },
+        {
+          "title": "失恋曲続き",
+          "raw": "┗00:36:31 失恋曲続き"
+        },
+        {
+          "title": "250歳くらい",
+          "raw": "┣00:39:53 250歳くらい"
+        },
+        {
+          "title": "500歳くらい",
+          "raw": "┗00:41:06 500歳くらい"
+        }
+      ],
+      "numberedExamples": [
+        {
+          "title": "朝ごはんの歌",
+          "artist": "手嶌葵",
+          "raw": "00:10:51 01. 朝ごはんの歌 / 手嶌葵"
+        },
+        {
+          "title": "待つわ",
+          "artist": "あみん",
+          "raw": "00:17:12 02. 待つわ / あみん"
+        },
+        {
+          "title": "木綿のハンカチーフ",
+          "artist": "太田裕美",
+          "raw": "00:26:42 03. 木綿のハンカチーフ / 太田裕美"
         }
       ]
     },
@@ -7016,6 +7128,83 @@
       ]
     },
     {
+      "videoId": "frGO-K1Qul8",
+      "channelName": "心恋音むいる / Kokone Muiru【ベルプロ】",
+      "publishedAt": "2026-12-10T12:00:42.287Z",
+      "sourceHash": "301438f3cc027d8cd3d3d87646c7b4d7b073dbead61268d2dbe568f78a2159ec",
+      "total": 20,
+      "explicitNumberedSongs": 8,
+      "knownArtistRows": 8,
+      "unknownNonNumberedRows": 12,
+      "unknownExamples": [
+        {
+          "title": "開幕",
+          "raw": "00:04:47 開幕"
+        },
+        {
+          "title": "ファンサして",
+          "raw": "00:07:59 ファンサして"
+        },
+        {
+          "title": "リハーサルなしでやってる",
+          "raw": "┣00:13:38 リハーサルなしでやってる"
+        },
+        {
+          "title": "カメラに弄ばれる",
+          "raw": "┗00:15:54 カメラに弄ばれる"
+        },
+        {
+          "title": "立って歌うのが新鮮",
+          "raw": "┣00:31:10 立って歌うのが新鮮"
+        },
+        {
+          "title": "ポージング",
+          "raw": "┣00:32:06 ポージング"
+        },
+        {
+          "title": "We Can Fly!踊ってみる",
+          "raw": "┣00:32:56 We Can Fly!踊ってみる"
+        },
+        {
+          "title": "今日は色々やった",
+          "raw": "┗00:34:54 今日は色々やった"
+        },
+        {
+          "title": "後ろ姿",
+          "raw": "┗00:51:48 後ろ姿"
+        },
+        {
+          "title": "ガチ恋口上希望",
+          "raw": "┗01:01:02 ガチ恋口上希望"
+        },
+        {
+          "title": "ガチ恋口上",
+          "raw": "┗01:05:42 ガチ恋口上"
+        },
+        {
+          "title": "むいるコール希望",
+          "raw": "┗01:10:07 むいるコール希望"
+        }
+      ],
+      "numberedExamples": [
+        {
+          "title": "デビきゅー",
+          "artist": "芹澤優",
+          "raw": "00:09:57 01. デビきゅー / 芹澤優"
+        },
+        {
+          "title": "僕らのLIVE 君とのLIFE",
+          "artist": "μ's",
+          "raw": "00:18:14 02. 僕らのLIVE 君とのLIFE / μ's"
+        },
+        {
+          "title": "ユメノトビラ",
+          "artist": "μ's",
+          "raw": "00:26:13 03. ユメノトビラ / μ's"
+        }
+      ]
+    },
+    {
       "videoId": "vGj4lYDAodc",
       "channelName": "メーメントヴァニタス / MEMENTOVANITAS",
       "publishedAt": "2026-12-02T14:24:44.903Z",
@@ -7515,6 +7704,75 @@
           "title": "rain stops,good-bye",
           "artist": "におP",
           "raw": "00:42:49 03. rain stops,good-bye/におP"
+        }
+      ]
+    },
+    {
+      "videoId": "k9ktedm77A4",
+      "channelName": "INARI",
+      "publishedAt": "2026-12-08T14:09:22.424Z",
+      "sourceHash": "5a7e8e15f3710ec9ba2ac8b8295243a407c5eaad98764eb6c0a4ac7b93fc5cae",
+      "total": 26,
+      "explicitNumberedSongs": 15,
+      "knownArtistRows": 16,
+      "unknownNonNumberedRows": 10,
+      "unknownExamples": [
+        {
+          "title": "あー",
+          "raw": "[0:18:58]  ​​あー"
+        },
+        {
+          "title": "まかせろりINARI",
+          "raw": "[0:34:21]  まかせろりINARI"
+        },
+        {
+          "title": "狐耳",
+          "raw": "[0:56:06]  狐耳"
+        },
+        {
+          "title": "しらたきで共有",
+          "raw": "[1:04:24]  ​​しらたきで共有"
+        },
+        {
+          "title": "尾崎世界観さんとNHK短歌番組",
+          "raw": "[1:13:05]  尾崎世界観さんとNHK短歌番組"
+        },
+        {
+          "title": "あちち",
+          "raw": "[1:25:10]  あちち"
+        },
+        {
+          "title": "AIYOU聞いてください",
+          "raw": "[1:29:54]  AIYOU聞いてください"
+        },
+        {
+          "title": "ヒロインゴね",
+          "raw": "[1:36:41]  ヒロインゴね"
+        },
+        {
+          "title": "いやいや",
+          "raw": "[1:45:56]  いやいや"
+        },
+        {
+          "title": "待って",
+          "raw": "[1:54:34]  待って"
+        }
+      ],
+      "numberedExamples": [
+        {
+          "title": "カタオモイ",
+          "artist": "Aimer",
+          "raw": "[0:04:28]  1.  カタオモイ  //  Aimer"
+        },
+        {
+          "title": "踊り子",
+          "artist": "Vaundy",
+          "raw": "[0:11:47]  2.  踊り子  //  Vaundy"
+        },
+        {
+          "title": "季節は次々死んでいく",
+          "artist": "amazarashi",
+          "raw": "[0:20:30]  3.  季節は次々死んでいく  //  amazarashi"
         }
       ]
     },
@@ -8417,6 +8675,67 @@
           "title": "しわあわせ(-3)",
           "artist": "Vaundy",
           "raw": "3. 19:57  しわあわせ(-3)/ Vaundy"
+        }
+      ]
+    },
+    {
+      "videoId": "E9RNc01RbKo",
+      "channelName": "INARI",
+      "publishedAt": "2026-12-12T14:11:48.123Z",
+      "sourceHash": "f7c2ec26818c815e38740d84c15c34a9b1c489e71cfe230611f1dc3db6c92d78",
+      "total": 24,
+      "explicitNumberedSongs": 14,
+      "knownArtistRows": 16,
+      "unknownNonNumberedRows": 8,
+      "unknownExamples": [
+        {
+          "title": "もっと気づいてくれ",
+          "raw": "[0:14:15]  ​​​​もっと気づいてくれ"
+        },
+        {
+          "title": "8番出口っぽくて",
+          "raw": "[0:40:21]  8番出口っぽくて"
+        },
+        {
+          "title": "乾燥は敵よ",
+          "raw": "[0:54:18]  乾燥は敵よ"
+        },
+        {
+          "title": "なんだっけ",
+          "raw": "[1:10:35]  なんだっけ"
+        },
+        {
+          "title": "努力!未来!",
+          "raw": "[1:17:52]  努力!未来!"
+        },
+        {
+          "title": "聞こえますか~",
+          "raw": "[1:26:03]  聞こえますか~"
+        },
+        {
+          "title": "勿体ないオバケになりそう",
+          "raw": "[1:39:06]  勿体ないオバケになりそう"
+        },
+        {
+          "title": "ファイナルラストフィナーレ",
+          "raw": "[1:48:13]  ファイナルラストフィナーレ。"
+        }
+      ],
+      "numberedExamples": [
+        {
+          "title": "ドライフラワー",
+          "artist": "優里",
+          "raw": "[0:06:03]  1.  ドライフラワー  //  優里"
+        },
+        {
+          "title": "ヒカリヘ",
+          "artist": "miwa",
+          "raw": "[0:15:32]  2.  ヒカリヘ  //  miwa"
+        },
+        {
+          "title": "君の知らない物語",
+          "artist": "supercell",
+          "raw": "[0:26:00]  3.  君の知らない物語  //  supercell"
         }
       ]
     },
@@ -9520,6 +9839,59 @@
       ]
     },
     {
+      "videoId": "ieD0u__ek3A",
+      "channelName": "苑楽アソビ【びじぱと】",
+      "publishedAt": "2026-12-09T14:04:01.983Z",
+      "sourceHash": "73d913caf70f37d486fdac6b4672abc00b821aa5eaa4b5ffa449665c26e35f77",
+      "total": 25,
+      "explicitNumberedSongs": 19,
+      "knownArtistRows": 17,
+      "unknownNonNumberedRows": 6,
+      "unknownExamples": [
+        {
+          "title": "発声",
+          "raw": "♪ 0:01 発声"
+        },
+        {
+          "title": "発声",
+          "raw": "♪ 3:04 発声"
+        },
+        {
+          "title": "はいよろこんで",
+          "raw": "♩ 33:51 はいよろこんで"
+        },
+        {
+          "title": "多摩川で、恋...したい♡",
+          "raw": "♩ 44:43 多摩川で、恋...したい♡"
+        },
+        {
+          "title": "ビビデバ",
+          "raw": "♩ 49:58 ビビデバ"
+        },
+        {
+          "title": "Caro mio ben",
+          "raw": "♩ 1:45:52 Caro mio ben"
+        }
+      ],
+      "numberedExamples": [
+        {
+          "title": "『君が代』/ー",
+          "artist": "",
+          "raw": "01. 5:56『君が代』/ー"
+        },
+        {
+          "title": "粉雪",
+          "artist": "レミオロメン",
+          "raw": "02. 9:00『粉雪』/レミオロメン"
+        },
+        {
+          "title": "悲愴感",
+          "artist": "悲愴感",
+          "raw": "03. 13:49『悲愴感』/悲愴感"
+        }
+      ]
+    },
+    {
       "videoId": "o3jmM-c4MrE",
       "channelName": "茶々プラムム / Pulamumu",
       "publishedAt": "2026-12-06T03:10:59.589Z",
@@ -10593,6 +10965,104 @@
       ]
     },
     {
+      "videoId": "_myX3d-xDy0",
+      "channelName": "時庭らんぜ / RANZE TOKINIWA",
+      "publishedAt": "2026-12-09T14:30:13.816Z",
+      "sourceHash": "7876243ad63a301911e67b10d5d77d536e3dbc49bc35020351eca301fb7ef8f6",
+      "total": 15,
+      "explicitNumberedSongs": 10,
+      "knownArtistRows": 10,
+      "unknownNonNumberedRows": 5,
+      "unknownExamples": [
+        {
+          "title": "̗̀ start ̖́",
+          "raw": "0:02:44 - ̗̀ start  ̖́-‬"
+        },
+        {
+          "title": "目が悪いことを寂しく感じる時がある",
+          "raw": "0:09:18 目が悪いことを寂しく感じる時がある"
+        },
+        {
+          "title": "「わぁ!」と閉じ込められたらんぜ",
+          "raw": "0:11:46 「わぁ!」と閉じ込められたらんぜ"
+        },
+        {
+          "title": "途中入場の皆さんに「わぁ!」",
+          "raw": "0:41:40 途中入場の皆さんに「わぁ!」"
+        },
+        {
+          "title": "火星人に届け、猫に届け、ミジンコに届け、全世界の彼女に届け",
+          "raw": "1:08:49 火星人に届け、猫に届け、ミジンコに届け、全世界の彼女に届け"
+        }
+      ],
+      "numberedExamples": [
+        {
+          "title": "モニタリング",
+          "artist": "DECO*27",
+          "raw": "0:20:27 01. モニタリング - DECO*27"
+        },
+        {
+          "title": "修羅",
+          "artist": "ヨルシカ",
+          "raw": "0:25:18 02. 修羅 - ヨルシカ"
+        },
+        {
+          "title": "火星人",
+          "artist": "ヨルシカ",
+          "raw": "0:30:11 03. 火星人 - ヨルシカ"
+        }
+      ]
+    },
+    {
+      "videoId": "eVEOZ_OC4p4",
+      "channelName": "INARI",
+      "publishedAt": "2026-12-10T13:14:04.949Z",
+      "sourceHash": "95b774b6437160c8b6db40b8d4758bd0c9fa03f65c13e4e8ab642871e8a41562",
+      "total": 14,
+      "explicitNumberedSongs": 9,
+      "knownArtistRows": 9,
+      "unknownNonNumberedRows": 5,
+      "unknownExamples": [
+        {
+          "title": "近い",
+          "raw": "[0:04:44]  近い"
+        },
+        {
+          "title": "ぜひ、今でしょ",
+          "raw": "[0:12:32]  ぜひ、今でしょ"
+        },
+        {
+          "title": "あってる",
+          "raw": "[0:15:22]  あってる"
+        },
+        {
+          "title": "歌える!ヤー、パワー",
+          "raw": "[0:45:13]  歌える!ヤー、パワー"
+        },
+        {
+          "title": "明日12時リレー",
+          "raw": "[0:53:01]  明日12時リレー"
+        }
+      ],
+      "numberedExamples": [
+        {
+          "title": "海の幽霊",
+          "artist": "米津玄師",
+          "raw": "[0:06:22]  1.  海の幽霊  //  米津玄師"
+        },
+        {
+          "title": "クリスマスソング",
+          "artist": "back number",
+          "raw": "[0:15:35]  2.  クリスマスソング  //  back number"
+        },
+        {
+          "title": "マイハートハードピンチ",
+          "artist": "相対性理論",
+          "raw": "[0:24:23]  3.  マイハートハードピンチ  //  相対性理論"
+        }
+      ]
+    },
+    {
       "videoId": "vP0cee0lVVo",
       "channelName": "深月そると:shinzuki soruto",
       "publishedAt": "2026-11-04T15:00:18.969Z",
@@ -10879,6 +11349,51 @@
           "title": "アイのシナリオ",
           "artist": "CHiCO with HoneyWorks",
           "raw": "[00:34:17] 3. アイのシナリオ / CHiCO with HoneyWorks"
+        }
+      ]
+    },
+    {
+      "videoId": "4b-3DPs9MN8",
+      "channelName": "MEDA",
+      "publishedAt": "2026-12-08T16:32:07.248Z",
+      "sourceHash": "3000129a05edfa65e9450182018196d6d929e94b773a28b8ae07780ecaafb5fd",
+      "total": 30,
+      "explicitNumberedSongs": 26,
+      "knownArtistRows": 26,
+      "unknownNonNumberedRows": 4,
+      "unknownExamples": [
+        {
+          "title": "ドヤ失敗",
+          "raw": "01:51:28 ドヤ失敗"
+        },
+        {
+          "title": "自称RK Music所属",
+          "raw": "01:58:35 自称RK Music所属"
+        },
+        {
+          "title": "せくしーを指名手配",
+          "raw": "02:30:20 せくしーを指名手配"
+        },
+        {
+          "title": "せくしー疑心暗鬼",
+          "raw": "02:35:58 せくしー疑心暗鬼"
+        }
+      ],
+      "numberedExamples": [
+        {
+          "title": "ちゅ、多様性",
+          "artist": "ano",
+          "raw": "00:03:08 01. ちゅ、多様性。/ano"
+        },
+        {
+          "title": "はじめてのチュウ",
+          "artist": "あんしんパパ",
+          "raw": "00:13:49 02. はじめてのチュウ/あんしんパパ"
+        },
+        {
+          "title": "First Love",
+          "artist": "宇多田ヒカル",
+          "raw": "00:19:07 03. First Love/宇多田ヒカル"
         }
       ]
     },
