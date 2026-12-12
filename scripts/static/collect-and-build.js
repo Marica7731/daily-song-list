@@ -540,12 +540,16 @@ function normalizeChannelHandle(value) {
 function hydrateCollectedChannel(video, channels) {
   const handle = normalizeChannelHandle(video.channelHandle);
   const name = normalizeKey(video.channelName);
-  const match = channels.find((channel) => {
-    if (video.channelId && channel.channelId && String(video.channelId) === String(channel.channelId)) return true;
-    const channelHandle = normalizeChannelHandle(channel.channelHandle);
-    return Boolean(handle && channelHandle && handle === channelHandle)
-      || Boolean(name && [channel.channelName, ...(channel.aliases || [])].some((alias) => normalizeKey(alias) === name));
-  });
+  const channelId = String(video.channelId || "").trim();
+  // A confirmed YouTube channel ID must not be replaced by another account's alias.
+  const match = /^UC[A-Za-z0-9_-]{22}$/u.test(channelId)
+    ? channels.find((channel) => String(channel.channelId || "") === channelId)
+    : channels.find((channel) => {
+      if (video.channelId && channel.channelId && String(video.channelId) === String(channel.channelId)) return true;
+      const channelHandle = normalizeChannelHandle(channel.channelHandle);
+      return Boolean(handle && channelHandle && handle === channelHandle)
+        || Boolean(name && [channel.channelName, ...(channel.aliases || [])].some((alias) => normalizeKey(alias) === name));
+    });
   if (!match) return { ...video, collected: false };
   return {
     ...video,
