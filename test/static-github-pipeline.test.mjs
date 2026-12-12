@@ -1938,3 +1938,54 @@ test("partial channel archive imports keep distinct replays without marking the 
     assert.equal(state.processedVideoIds.filter(id => id === videoId).length, 1);
   }
 });
+
+test("reviewed video identities repair only missing ownership and do not mark a channel collected", () => {
+  const { indexReviewedVideoChannelIdentities } = require("../scripts/static/reviewed-video-channel-identities.js");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "dsl-reviewed-identities-"));
+  try {
+    const dataRoot = path.join(root, "data", "static", "v1");
+    const day = "2026-12-12";
+    const now = new Date(day + "T12:00:00Z");
+    fs.mkdirSync(path.join(dataRoot, "days"), { recursive: true });
+    const channelId = "UC" + "A".repeat(22);
+    const record = { videoId: "identity001", expectedTitle: "Reviewed replay", expectedChannelName: "Identity Fixture", channelId, channelHandle: "@identity_fixture", evidenceUrl: "https://www.youtube.com/@identity_fixture/streams" };
+    const make = (videoId, title, songs, known = {}) => ({ videoId, title, channelName: "Identity Fixture", publishedAt: now.toISOString(), keywords: ["歌枠"], songs, ...known });
+    const song = (n) => ({ occurrenceId: "occ" + n, seconds: n * 60, time: "0:0" + n + ":00", title: ["", "コネクト", "晴る", "少年時代"][n], artist: ["", "ClariS", "ヨルシカ", "井上陽水"][n] });
+    const state = initialState(now);
+    const rawPath = path.join(dataRoot, "days", day + ".json");
+    const raw = JSON.stringify({ schemaVersion: 1, videos: [
+      make("identity001", record.expectedTitle, [song(1)]),
+      make("identity002", "Known replay", [song(2)], { channelId }),
+      make("identity003", "Same name, no review", [song(3)]),
+    ] });
+    fs.writeFileSync(rawPath, raw);
+    const identities = indexReviewedVideoChannelIdentities({ schemaVersion: 1, entries: [record] });
+    assert.throws(() => indexReviewedVideoChannelIdentities({ schemaVersion: 1, entries: [record, record] }), /duplicate/);
+    const source = (id) => JSON.parse(fs.readFileSync(path.join(dataRoot, "sources", id.slice(0, 2), id + ".json"), "utf8"));
+    const before = buildStaticSite(dataRoot, state, now, { reviewedChannelIdentities: new Map() });
+    const prior = source(record.videoId);
+    const corrected = buildStaticSite(dataRoot, state, now, { reviewedChannelIdentities: identities });
+    const actual = source(record.videoId);
+    assert.equal(actual.channelId, channelId);
+    assert.equal(actual.channelHandle, "@identity_fixture");
+    assert.equal(actual.channelUrl, "https://www.youtube.com/channel/" + channelId);
+    assert.equal(actual.collected, false);
+    assert.deepEqual(actual.songs, prior.songs);
+    assert.equal(source("identity003").channelId || "", "");
+    assert.equal(corrected.videoCount, before.videoCount);
+    assert.equal(corrected.songOccurrenceCount, before.songOccurrenceCount);
+    assert.equal(fs.readFileSync(rawPath, "utf8"), raw);
+    const page = JSON.parse(fs.readFileSync(path.join(dataRoot, "rankings", "all", "vtubers", "page-0001.json"), "utf8"));
+    assert.equal(page.items.find(x => x.channelId === channelId).videoCount, 2);
+    assert.equal(page.items.find(x => x.channelId === channelId).collected, false);
+    const conflicting = indexReviewedVideoChannelIdentities({ schemaVersion: 1, entries: [
+      { ...record, videoId: "identity002", expectedTitle: "Known replay", channelId: "UC" + "B".repeat(22) },
+      { ...record, videoId: "identity003", expectedTitle: "Old title fails closed" },
+    ] });
+    buildStaticSite(dataRoot, state, now, { reviewedChannelIdentities: conflicting });
+    assert.equal(source("identity002").channelId, channelId);
+    assert.equal(source("identity003").channelId || "", "");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
