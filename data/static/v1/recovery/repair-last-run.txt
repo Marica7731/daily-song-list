@@ -1,17 +1,20 @@
-STATIC_REPAIR_PASS_BEGIN pass=1/1 at=2026-12-13T14:47:01Z
-[static-repair] processed=46173 published=33578 unpublished=12595 retryPool=33535 repairable=33535 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=481 [static-repair] retryDue=33090 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
+STATIC_REPAIR_PASS_BEGIN pass=1/1 at=2026-12-13T15:33:45Z
+[static-repair] processed=46173 published=33578 unpublished=12595 retryPool=33535 repairable=33535 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=550 [static-repair] retryDue=33160 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
 
 > daily-song-list@1.0.0 static:update
 > node scripts/static/collect-and-build.js
 
-[mygit:success] snapshots=1/1 rawItems=579 items=579 errors=0
-[static-update] inspection_eligible=427 cooling=0 unqueued_retry_due=20148 selected=0
-[static-update] snapshot=20261213T142901Z processed=0/0 pending=427 videos=29041 songs=372736
+[mygit:success] snapshots=1/1 rawItems=573 items=573 errors=0
+[static-update] inspection_eligible=513 cooling=0 unqueued_retry_due=20155 selected=2
+[static-update] retry-later video=Emh66ITTDAw: https://www.youtube.com/watch?v=Emh66ITTDAw&hl=ja&persist_hl=1 HTTP 429
+[static-update] retry-later video=ZcfNNhVTowA: https://www.youtube.com/watch?v=ZcfNNhVTowA&hl=ja&persist_hl=1 HTTP 429
+[static-update] batch_degraded attempted=2 failed=2; continuing with last successful state
+[static-update] snapshot=20261213T152248Z processed=0/2 pending=513 videos=29041 songs=372736
 
 > daily-song-list@1.0.0 static:validate
 > node scripts/static/validate-static.js
 
-STATIC_DATA_OK videos=29041 songs=372736 processed=46173 pending=427
-[static-repair] processed=46173 published=33578 unpublished=12595 retryPool=33535 repairable=33535 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=487 [static-repair] retryDue=33096 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
-STATIC_REPAIR_PASS_END pass=1 dropped=33096
-STATIC_REPAIR_RUN_STATUS status=ok at=2026-12-13T14:50:00Z
+STATIC_DATA_OK videos=29041 songs=372736 processed=46173 pending=513
+[static-repair] processed=46173 published=33578 unpublished=12595 retryPool=33535 repairable=33535 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=573 [static-repair] retryDue=33175 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
+STATIC_REPAIR_PASS_END pass=1 dropped=33175
+STATIC_REPAIR_RUN_STATUS status=ok at=2026-12-13T15:49:07Z
