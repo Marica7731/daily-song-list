@@ -15,6 +15,7 @@ on:
       - ".github/workflows/static-freshness-watchdog.yml"
       - ".github/workflows/deploy-pages.yml"
       - "scripts/static/**"
+      - "test/archive-coverage.test.mjs"
       - "scripts/update-songlist.js"
       - "scripts/song-utils.js"
       - "assets/static-*"
@@ -34,6 +35,7 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - "data/static/v1/imports/*.json"
       - ".gitignore"
       - ".github/workflows/check-code.yml"
       - ".github/workflows/discover-vtuber-streams.yml"
@@ -45,6 +47,7 @@ on:
       - ".github/workflows/static-freshness-watchdog.yml"
       - ".github/workflows/deploy-pages.yml"
       - "scripts/static/**"
+      - "test/archive-coverage.test.mjs"
       - "scripts/update-songlist.js"
       - "scripts/song-utils.js"
       - "assets/static-*"
@@ -99,6 +102,7 @@ jobs:
             /assets/**
             /config/**
             /test/static-github-pipeline.test.mjs
+            /test/archive-coverage.test.mjs
             /test/yorushika-catalog.test.mjs
             /test/heartbeat-dirty-batch.test.mjs
             /test/parser.test.js
@@ -106,7 +110,7 @@ jobs:
             /test/fixtures/static-source.json
             /index.html
             /data/static/v1/recovery/manual-pending.json
-            /data/static/v1/imports/inspection-priority-ids.json
+            /data/static/v1/imports/*.json
 
       - uses: actions/setup-node@v4
         with:
@@ -128,6 +132,9 @@ jobs:
           node --check scripts/static/export-static-dirty-review.js
           node --check scripts/static/rebuild-only.js
           node --check scripts/static/export-channel-setlists.js
+          node --check scripts/static/classify-archive-coverage.js
+          node --test test/archive-coverage.test.mjs
+          node -e 'const {readChannelSetlistImports}=require("./scripts/static/collect-and-build"); const imports=readChannelSetlistImports("./data/static/v1"); console.log("CHECKED_CHANNEL_SETLIST_IMPORTS="+imports.length);'
           node --check assets/static-search-utils.js
           node --check assets/static-app.js
           node --test test/static-github-pipeline.test.mjs test/yorushika-catalog.test.mjs test/static-quality-ranges.test.js test/heartbeat-dirty-batch.test.mjs test/parser.test.js
