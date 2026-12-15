@@ -1,20 +1,17 @@
-STATIC_REPAIR_PASS_BEGIN pass=1/1 at=2026-12-15T06:25:19Z
-[static-repair] processed=46531 published=33936 unpublished=12595 retryPool=34093 repairable=34093 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=370 [static-repair] retryDue=33654 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
+STATIC_REPAIR_PASS_BEGIN pass=1/1 at=2026-12-15T07:08:54Z
+[static-repair] processed=46538 published=33943 unpublished=12595 retryPool=34095 repairable=34095 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=347 [static-repair] retryDue=33649 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
 
 > daily-song-list@1.0.0 static:update
 > node scripts/static/collect-and-build.js
 
-[mygit:success] snapshots=1/1 rawItems=367 items=367 errors=0
-[static-update] inspection_eligible=317 cooling=0 unqueued_retry_due=20793 selected=3
-[static-update] video=kDHTMRPbmWo result=no_usable_song_source songs=0
-[static-update] video=aMSrEJ_RvFs result=no_timestamp_candidates songs=0
-[static-update] video=btJ_1IfF-as result=no_usable_song_source songs=0
-[static-update] snapshot=20261215T061816Z processed=3/3 pending=314 videos=29396 songs=377335
+[mygit:success] snapshots=1/1 rawItems=377 items=377 errors=0
+[static-update] inspection_eligible=302 cooling=0 unqueued_retry_due=20806 selected=0
+[static-update] snapshot=20261215T065933Z processed=0/0 pending=302 videos=29403 songs=377414
 
 > daily-song-list@1.0.0 static:validate
 > node scripts/static/validate-static.js
 
-STATIC_DATA_OK videos=29396 songs=377335 processed=46531 pending=314
-[static-repair] processed=46531 published=33936 unpublished=12595 retryPool=34094 repairable=34094 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=374 [static-repair] retryDue=33652 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
-STATIC_REPAIR_PASS_END pass=1 dropped=33652
-STATIC_REPAIR_RUN_STATUS status=ok at=2026-12-15T06:29:00Z
+STATIC_DATA_OK videos=29403 songs=377414 processed=46538 pending=302
+[static-repair] processed=46538 published=33943 unpublished=12595 retryPool=34095 repairable=34095 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=362 [static-repair] retryDue=33655 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
+STATIC_REPAIR_PASS_END pass=1 dropped=33655
+STATIC_REPAIR_RUN_STATUS status=ok at=2026-12-15T07:13:24Z
