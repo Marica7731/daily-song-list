@@ -1,17 +1,44 @@
-STATIC_REPAIR_PASS_BEGIN pass=1/1 at=2026-12-16T18:14:28Z
-[static-repair] processed=46848 published=34253 unpublished=12595 retryPool=34487 repairable=34487 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=131 [static-repair] retryDue=34051 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
+STATIC_REPAIR_PASS_BEGIN pass=1/1 at=2026-12-16T19:00:17Z
+[static-repair] processed=46848 published=34253 unpublished=12595 retryPool=34487 repairable=34487 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=179 [static-repair] retryDue=34081 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
 
 > daily-song-list@1.0.0 static:update
 > node scripts/static/collect-and-build.js
 
-[mygit:success] snapshots=1/1 rawItems=471 items=471 errors=0
-[static-update] inspection_eligible=89 cooling=0 unqueued_retry_due=21390 selected=0
-[static-update] snapshot=20261216T180257Z processed=0/0 pending=89 videos=29711 songs=381212
+[mygit:success] snapshots=1/1 rawItems=497 items=497 errors=0
+[static-update] inspection_eligible=129 cooling=0 unqueued_retry_due=21396 selected=27
+[static-update] video=N-iMA2BV4t8 result=no_timestamp_candidates songs=0
+[static-update] video=ZCM1tuMlWmE result=no_timestamp_candidates songs=0
+[static-update] video=W7-_iPy5Kkg result=no_timestamp_candidates songs=0
+[static-update] video=lEphovdaFJU result=no_timestamp_candidates songs=0
+[static-update] video=lTqr0bKfvKA result=no_usable_song_source songs=0
+[static-update] video=tXoDZB8BTzg result=no_usable_song_source songs=0
+[static-update] video=A0Y2PNLKevM result=no_timestamp_candidates songs=0
+[static-update] video=3aQNYluNbEQ result=no_usable_song_source songs=0
+[static-update] video=t_teP7loau8 result=no_timestamp_candidates songs=0
+[static-update] video=nP6t0EVcqho result=no_timestamp_candidates songs=0
+[static-update] video=c-C_-YWcc2I result=no_timestamp_candidates songs=0
+[static-update] video=82elI8MX1z8 result=no_timestamp_candidates songs=0
+[static-update] video=sZ4ZhHhZLoA result=no_timestamp_candidates songs=0
+[static-update] video=b3thGtdPwa8 result=no_timestamp_candidates songs=0
+[static-update] video=u1zGRNRy1b0 result=no_timestamp_candidates songs=0
+[static-update] video=1uhCzqu2XNE result=no_timestamp_candidates songs=0
+[static-update] video=gZa-TcO38OY result=no_timestamp_candidates songs=0
+[static-update] video=oQxup4HLIhg result=no_usable_song_source songs=0
+[static-update] video=F08pBuSwRiI result=selected songs=13
+[static-update] video=7YDm-OSvmDw result=no_timestamp_candidates songs=0
+[static-update] video=2UynZaxYwn4 result=no_timestamp_candidates songs=0
+[static-update] video=7IP094ce-O0 result=selected songs=18
+[static-update] video=vRycUyyGTEs result=selected songs=26
+[static-update] video=FawjJN-KlRE result=no_timestamp_candidates songs=0
+[static-update] video=GSpTIAAh4Q0 result=no_timestamp_candidates songs=0
+[static-update] video=v35P5E6HfAw result=no_timestamp_candidates songs=0
+[static-update] video=xQwlKOc9ETU result=no_timestamp_candidates songs=0
+[static-update] snapshot=20261216T185300Z processed=27/27 pending=102 videos=29714 songs=381269
 
 > daily-song-list@1.0.0 static:validate
 > node scripts/static/validate-static.js
 
-STATIC_DATA_OK videos=29711 songs=381212 processed=46848 pending=89
-[static-repair] processed=46848 published=34253 unpublished=12595 retryPool=34487 repairable=34487 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=149 [static-repair] retryDue=34055 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
-STATIC_REPAIR_PASS_END pass=1 dropped=34055
-STATIC_REPAIR_RUN_STATUS status=ok at=2026-12-16T18:18:58Z
+STATIC_DATA_OK videos=29714 songs=381269 processed=46851 pending=102
+[static-repair] processed=46851 published=34256 unpublished=12595 retryPool=34490 repairable=34490 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=162 [static-repair] retryDue=34063 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
+STATIC_REPAIR_PASS_END pass=1 dropped=34063
+STATIC_REPAIR_RUN_STATUS status=ok at=2026-12-16T19:06:49Z
