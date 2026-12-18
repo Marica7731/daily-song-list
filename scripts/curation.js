@@ -135,15 +135,23 @@ function validateCurationOverrides(value) {
       }
     }
     if ("reviewedStaticPrefilterRecovery" in record) {
-      const [, position, last] = String(record.occurrenceId || "").split(":");
-      // Native parsed rows end in seconds; creator-reviewed imports put the
-      // seconds before the setlist index. Both layouts still pin the raw row.
+      const parts = String(record.occurrenceId || "").split(":");
+      const [videoId, position, clockOrIndex, rawPrefix] = parts;
+      // Creator-reviewed imports put the clock before the setlist index.
       const creatorImportClock = record.sourceId ===
         `creator-description:${record.videoId}:${String(record.sourceHash).slice(0, 16)}`
-        && Number(position) === record.seconds && Number(last) > 0;
-      const selectorOk = /^[-_A-Za-z0-9]{11}:\d+:\d+$/u.test(record.occurrenceId)
-        && record.occurrenceId.split(":")[0] === record.videoId
-        && (Number(last) === record.seconds || creatorImportClock)
+        && Number(position) === record.seconds && Number(clockOrIndex) > 0;
+      const indexedSelector = /^[-_A-Za-z0-9]{11}:\d+:\d+$/u.test(record.occurrenceId)
+        && (Number(clockOrIndex) === record.seconds || creatorImportClock);
+      // Older raw comment-derived rows encode the source and prefix of the
+      // normalized raw-line hash. Retain both checks as well as the full hashes.
+      const commentSelector = parts.length === 4
+        && /^[-_A-Za-z0-9]{11}$/u.test(videoId)
+        && /^[-_A-Za-z0-9]{8,128}$/u.test(position) && position === record.sourceId
+        && /^(?:0|[1-9]\d*)$/u.test(clockOrIndex) && Number(clockOrIndex) === record.seconds
+        && /^[a-f0-9]{16}$/u.test(rawPrefix)
+        && rawPrefix === String(record.rawHash || "").slice(0, 16);
+      const selectorOk = videoId === record.videoId && (indexedSelector || commentSelector)
         && Number.isInteger(record.seconds) && record.seconds >= 0
         && Boolean(record.sourceId) && /^[a-f0-9]{64}$/u.test(record.sourceHash)
         && /^[a-f0-9]{64}$/u.test(record.rawHash);
