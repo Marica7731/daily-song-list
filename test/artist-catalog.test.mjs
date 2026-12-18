@@ -9,14 +9,18 @@ const {
   resetArtistCatalogCache,
 } = require("../scripts/static/artist-catalog.js");
 
-test("Kasamura Tota catalog uses the official artist name and a 65-title gate", () => {
+test("Kasamura Tota catalog uses the official artist name and a 66-title gate including the creator-published ヒューマンエラー", () => {
   resetArtistCatalogCache();
   const catalog = loadArtistCatalogGate().catalogs.find((item) => item.id === "kasamura-tota");
   assert.ok(catalog);
   assert.equal(catalog.officialName, "傘村トータ");
-  assert.equal(catalog.maxUniqueTitles, 65);
-  assert.equal(catalog.officialTitles.length, 65);
-  assert.equal(new Set(catalog.officialTitles).size, 65);
+  assert.equal(catalog.maxUniqueTitles, 66);
+  assert.equal(catalog.officialTitles.length, 66);
+  assert.equal(new Set(catalog.officialTitles).size, 66);
+  const humanError = analyzeArtistCatalogSong({ title: "ヒューマンエラー", artist: "傘村トータ feat. 初音ミク" });
+  assert.equal(humanError.matched, true);
+  assert.equal(humanError.archived, false);
+  assert.equal(humanError.song.title, "ヒューマンエラー");
 });
 
 test("official aliases and reviewed title variants canonicalize instead of being archived", () => {
