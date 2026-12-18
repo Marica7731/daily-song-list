@@ -1456,7 +1456,7 @@ test("channel discovery resumes its checkpoint before another bounded inspection
   assert.doesNotMatch(workflow, /git add -- "data\/static\/v1\/days/u);
 });
 
-test("verified channel setlist imports enter generated shards and clear audited candidates", () => {
+test("verified channel setlists publish songs without consuming audit-only retry work", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "static-channel-setlist-import-"));
   try {
     const dataRoot = path.join(root, "data/static/v1");
@@ -1518,12 +1518,13 @@ test("verified channel setlist imports enter generated shards and clear audited 
       { videoId: "BBBBBBBBBBB" },
       { videoId: "CCCCCCCCCCC" },
     ];
-    state.noSongAttempts = { AAAAAAAAAAA: 1, BBBBBBBBBBB: 2 };
+    const zeroSongRetry = { attempts: 2, lastAttemptAt: "2026-10-05T00:00:00.000Z" };
+    state.noSongAttempts = { BBBBBBBBBBB: zeroSongRetry };
     const imports = reconcileChannelSetlistImports(state, dataRoot);
     assert.equal(imports.length, 1);
-    assert.deepEqual(state.queue.map((item) => item.videoId), ["CCCCCCCCCCC"]);
-    assert.deepEqual(state.processedVideoIds, ["AAAAAAAAAAA", "BBBBBBBBBBB", "DDDDDDDDDDD"]);
-    assert.deepEqual(state.noSongAttempts, {});
+    assert.deepEqual(state.queue.map((item) => item.videoId), ["BBBBBBBBBBB", "CCCCCCCCCCC"]);
+    assert.deepEqual(state.processedVideoIds, ["AAAAAAAAAAA", "DDDDDDDDDDD"]);
+    assert.deepEqual(state.noSongAttempts, { BBBBBBBBBBB: zeroSongRetry });
     assert.equal(state.channelSetlistImports[0].candidateCount, 2);
 
     const meta = buildStaticSite(dataRoot, state, now, { channelSetlistImports: imports, pageSize: 50, maxShardBytes: 4000000 });
@@ -1932,9 +1933,73 @@ test("partial channel archive imports keep distinct replays without marking the 
   assert.deepEqual(fs.readFileSync(src(heldId)), preserved);
   assert.equal(fs.readFileSync(rawPath, "utf8"), raw);
   assert.deepEqual(state.queue, [{ videoId: otherId }]);
-  assert.deepEqual(state.noSongAttempts, { [otherId]: { attempts: 3 } });
+  assert.deepEqual(state.noSongAttempts, { [vids[1].videoId]: { attempts: 1 }, [otherId]: { attempts: 3 } });
   reconcileChannelSetlistImports(state, dataRoot);
   for (const { videoId } of vids) {
     assert.equal(state.processedVideoIds.filter(id => id === videoId).length, 1);
   }
+});
+
+
+test("repair excludes positive imported setlists from legacy reseeding without losing genuine retry work", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "static-import-repair-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const dataRoot = path.join(root, "data", "static", "v1");
+  const importsDir = path.join(dataRoot, "imports");
+  const recoveryDir = path.join(dataRoot, "recovery");
+  fs.mkdirSync(importsDir, { recursive: true });
+  fs.mkdirSync(recoveryDir, { recursive: true });
+  const files = {
+    state: path.join(dataRoot, "state.json"),
+    import: path.join(importsDir, "reviewed.json"),
+    priority: path.join(recoveryDir, "priority-ids.json"),
+  };
+  const positive = "AAAAAAAAAAA", auditOnly = "BBBBBBBBBBB", unknown = "CCCCCCCCCCC",
+    manual = "DDDDDDDDDDD", cooling = "EEEEEEEEEEE", fulfilled = "FFFFFFFFFFF";
+  const now = new Date("2026-10-05T00:00:00.000Z");
+  const rawState = initialState(now);
+  rawState.noSongAttemptsSchema = 2;
+  rawState.processedVideoIds = [positive, auditOnly, unknown, manual, fulfilled];
+  rawState.noSongAttempts = { [cooling]: { attempts: 2, lastAttemptAt: now.toISOString() } };
+  const videos = [positive, manual, fulfilled].map(videoId => ({ videoId, songs: [{ title: "Song A", seconds: 20 }] }));
+  const payload = {
+    schemaVersion: 1, kind: "channel-setlists", videos,
+    summary: { candidateCount: 4, inspectedCount: 4, auditCount: 4,
+      setlistVideoCount: 3, occurrenceCount: 3, noSongCount: 1, failedCount: 0, allCandidatesAccounted: true },
+    audits: [...videos.map(({ videoId }) => ({ videoId, result: "selected", selectedSongCount: 1 })),
+      { videoId: auditOnly, result: "no_timestamp_candidates", selectedSongCount: 0 }],
+  };
+  const write = (name, value) => fs.writeFileSync(files[name], JSON.stringify(value));
+  const read = name => JSON.parse(fs.readFileSync(files[name], "utf8"));
+  const repair = () => {
+    execFileSync(process.execPath, ["scripts/static/repair-dropped.js"], {
+      timeout: 7000, env: { ...process.env, STATIC_DATA_ROOT: dataRoot,
+        STATIC_REPAIR_SEED_LIMIT: "60", STATIC_NOW: now.toISOString() },
+    });
+    return read("state");
+  };
+  write("state", rawState);
+  write("import", payload);
+  write("priority", [manual]);
+  let state = repair();
+  assert.equal(state.queue[0].videoId, manual);
+  assert.deepEqual(new Set(state.queue.map(x => x.videoId)), new Set([manual, auditOnly, unknown]));
+  reconcileChannelSetlistImports(state, dataRoot, [manual]);
+  assert.deepEqual(new Set(state.queue.map(x => x.videoId)), new Set([manual, auditOnly, unknown]));
+  assert.deepEqual(state.noSongAttempts, rawState.noSongAttempts);
+  // Real zero-song persistence, then let the same repair command run again before cooldown.
+  const candidate = state.queue.find(x => x.videoId === auditOnly);
+  persistCompleted(state, [{ candidate, result: { detail: { songs: [] }, audit: { result: "no_usable_song_source" } } }], now, dataRoot);
+  state.queue = state.queue.filter(x => x.videoId !== auditOnly);
+  const cooldowns = structuredClone(state.noSongAttempts);
+  write("state", state);
+  state = repair();
+  assert.deepEqual(new Set(state.queue.map(x => x.videoId)), new Set([manual, unknown]));
+  assert.deepEqual(state.noSongAttempts, cooldowns);
+  // If an import is corrupt, fall back to the old repair coverage rather than silently skip work.
+  write("import", { schemaVersion: 1, kind: "channel-setlists", videos, summary: { ...payload.summary, failedCount: 1 }, audits: payload.audits });
+  write("state", rawState);
+  state = repair();
+  assert.ok(state.queue.some(x => x.videoId === positive));
+  assert.deepEqual(state.noSongAttempts, rawState.noSongAttempts);
 });
