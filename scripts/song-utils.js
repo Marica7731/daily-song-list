@@ -986,6 +986,9 @@ function mergeSplitTimelineLinesWithSourcePosition(text) {
   for (let i = 0; i < sourceLines.length; i += 1) {
     const sourceLine = sourceLines[i];
     const text = normalizeTimelineChars(sourceLine.text).trim();
+    // Wall-clock event metadata is not an elapsed singing cue. Match the complete
+    // labeled range before the timeline splitter can detach its closing clock.
+    if (/^[・•*\-]?\s*開催時間\s*[:：]\s*(?:[01]?\d|2[0-3]):[0-5]\d\s*[~〜～–—-]\s*(?:[01]?\d|2[0-3]):[0-5]\d(?:\s*[（(]\s*\d{1,2}時間耐久\s*[）)])?\s*$/u.test(text)) continue;
     const range = closedRange.exec(text);
     const next = normalizeTimelineChars(sourceLines[i + 1]?.text).trim();
     const song = /^[└┗]\s*(\S.*)$/u.exec(next)?.[1];
