@@ -141,9 +141,16 @@ function validateCurationOverrides(value) {
       const creatorImportClock = record.sourceId ===
         `creator-description:${record.videoId}:${String(record.sourceHash).slice(0, 16)}`
         && Number(position) === record.seconds && Number(last) > 0;
-      const selectorOk = /^[-_A-Za-z0-9]{11}:\d+:\d+$/u.test(record.occurrenceId)
+      const nativeClock = /^[-_A-Za-z0-9]{11}:\d+:\d+$/u.test(record.occurrenceId)
+        && (Number(last) === record.seconds || creatorImportClock);
+      // Legacy imported comments encode the source ID and the raw row's hash prefix.
+      // Only authorize recovery when both embedded values match the full exact guard.
+      const [legacyVideo, legacySource, legacySeconds, legacyRawPrefix] = record.occurrenceId.split(":");
+      const legacyCommentClock = /^[-_A-Za-z0-9]{11}:[-_A-Za-z0-9]+:\d+:[a-f0-9]{16}$/u.test(record.occurrenceId)
+        && legacyVideo === record.videoId && legacySource === record.sourceId
+        && Number(legacySeconds) === record.seconds && legacyRawPrefix === record.rawHash.slice(0, 16);
+      const selectorOk = (nativeClock || legacyCommentClock)
         && record.occurrenceId.split(":")[0] === record.videoId
-        && (Number(last) === record.seconds || creatorImportClock)
         && Number.isInteger(record.seconds) && record.seconds >= 0
         && Boolean(record.sourceId) && /^[a-f0-9]{64}$/u.test(record.sourceHash)
         && /^[a-f0-9]{64}$/u.test(record.rawHash);
