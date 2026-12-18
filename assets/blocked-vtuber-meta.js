@@ -8,9 +8,9 @@
 })(typeof globalThis !== "undefined" ? globalThis : window, function createBlockedVtuberMeta() {
   return {
     schemaVersion: 1,
-    listVersion: "2026-11-26.1+local.2026-11-26.1",
-    updatedAt: "2026-11-25T18:37:00Z",
-    blocklistHash: "757839ef307a6322fd87aea472e7d765cea3ac581a2e0f8a0d6e00a4c2d93804",
-    entryCount: 84
+    listVersion: "2026-12-05.1",
+    updatedAt: "2026-12-05",
+    blocklistHash: "bd4f4db07948e979794b23dce0e49c9601b8d4c25f2b882859909270f48549e6",
+    entryCount: 106
   };
 });
