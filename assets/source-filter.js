@@ -686,6 +686,8 @@
     if (!titleText || !artistText || isUnknownArtist(artistText)) return false;
     if (!containsJapanese(titleText) || containsJapanese(artistText) || !/[A-Za-z]/u.test(artistText)) return false;
     if (isKnownEnglishArtistName(artistText)) return false;
+    // Universal Music Japan UMCK-2502: PARK is part of this credited artist name.
+    if (/^lena\s+park$/iu.test(artistText) && /^祈り\s*[~〜]\s*You Raise Me Up(?:\s*[~〜])?$/iu.test(titleText)) return false;
     if (/^(?:I|I'm|I’m|You|We|They|It|That|This|There|A|An|The|Why|What|When|Where|How|Can|Will|Was|Were|For|Those|Things|Still|Collaboration|Did)\b/u.test(artistText)) {
       return true;
     }
