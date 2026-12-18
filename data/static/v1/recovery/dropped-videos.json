@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T19:13:12.203Z",
-  "processedVideoCount": 47279,
-  "publishedVideoCount": 34684,
+  "generatedAt": "2026-12-18T19:57:17.888Z",
+  "processedVideoCount": 47284,
+  "publishedVideoCount": 34689,
   "unpublishedVideoCount": 12595,
-  "droppedVideoCount": 34796,
+  "droppedVideoCount": 34818,
   "totalDroppedVideoCount": 12595,
-  "retryPoolVideoCount": 35117,
-  "retryPoolDueVideoCount": 34796,
+  "retryPoolVideoCount": 35131,
+  "retryPoolDueVideoCount": 34818,
   "abandonedVideoCount": 0,
   "metadataIncompleteVideoCount": 0,
   "metadataIncompleteVideoIds": [],
@@ -1074,7 +1074,7 @@
     {
       "videoId": "-By3h7gN32o",
       "attempts": 1,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:19:46.329Z",
       "repairable": true,
       "lastResult": "no_usable_song_source",
@@ -5581,6 +5581,15 @@
       "lastAttemptAt": "2026-11-22T16:36:03.731Z"
     },
     {
+      "videoId": "01naFk1-804",
+      "attempts": 1,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-18T20:00:02.028Z",
+      "repairable": true,
+      "lastResult": "no_timestamp_candidates",
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
+    },
+    {
       "videoId": "01nnDOKEJQ4",
       "attempts": 3,
       "retryDue": true,
@@ -5798,12 +5807,12 @@
     },
     {
       "videoId": "04RS9sozypQ",
-      "attempts": 5,
+      "attempts": 6,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:14:51.851Z",
+      "nextEligibleAt": "2026-12-19T16:10:02.028Z",
       "repairable": true,
       "lastResult": "no_usable_song_source",
-      "lastAttemptAt": "2026-12-18T09:03:51.851Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "04gWld50J-g",
@@ -10847,12 +10856,12 @@
     },
     {
       "videoId": "16W2m734jV4",
-      "attempts": 3,
+      "attempts": 4,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:46:13.264Z",
+      "nextEligibleAt": "2026-12-19T00:52:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T17:44:13.264Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "16a-5y94nTQ",
@@ -13034,12 +13043,12 @@
     },
     {
       "videoId": "1WdA8_B5lTU",
-      "attempts": 2,
+      "attempts": 3,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:20:07.458Z",
+      "nextEligibleAt": "2026-12-18T22:07:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T18:27:07.458Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "1WkQkVenkR8",
@@ -14921,6 +14930,15 @@
       "repairable": true,
       "lastResult": "no_usable_song_source",
       "lastAttemptAt": "2026-11-12T11:57:16.887Z"
+    },
+    {
+      "videoId": "1rdYjXj6paY",
+      "attempts": 1,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-18T19:59:02.028Z",
+      "repairable": true,
+      "lastResult": "no_usable_song_source",
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "1rjGcBtWSko",
@@ -17202,7 +17220,7 @@
     {
       "videoId": "2Kmsu6O8WFw",
       "attempts": 4,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:50:44.176Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
@@ -19802,12 +19820,12 @@
     },
     {
       "videoId": "2vMNCjblzKs",
-      "attempts": 1,
+      "attempts": 2,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:21:46.329Z",
+      "nextEligibleAt": "2026-12-18T20:37:02.028Z",
       "repairable": true,
       "lastResult": "no_usable_song_source",
-      "lastAttemptAt": "2026-12-18T19:04:46.329Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "2vQQ2ri1WkY",
@@ -26623,15 +26641,6 @@
       "lastAttemptAt": "2026-11-22T22:44:36.135Z"
     },
     {
-      "videoId": "4L7H7LpjOLg",
-      "attempts": 5,
-      "retryDue": true,
-      "nextEligibleAt": "2026-12-18T19:04:50.990Z",
-      "repairable": true,
-      "lastResult": "no_usable_song_source",
-      "lastAttemptAt": "2026-12-18T07:30:50.990Z"
-    },
-    {
       "videoId": "4L7Psk1JWzY",
       "attempts": 3,
       "retryDue": true,
@@ -30018,7 +30027,7 @@
     {
       "videoId": "54ZnFK5kIzg",
       "attempts": 3,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:55:13.264Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
@@ -36326,12 +36335,12 @@
     },
     {
       "videoId": "6Nd6OZU7csc",
-      "attempts": 3,
+      "attempts": 4,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:21:59.089Z",
+      "nextEligibleAt": "2026-12-19T01:46:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T16:57:59.089Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "6NdbNpM_Cm0",
@@ -38234,12 +38243,12 @@
     },
     {
       "videoId": "6mBbkoqOxnM",
-      "attempts": 2,
+      "attempts": 3,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:15:07.458Z",
+      "nextEligibleAt": "2026-12-18T21:55:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T18:27:07.458Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "6mFpNt3GrvA",
@@ -44661,7 +44670,7 @@
     {
       "videoId": "86nVxsQxPTg",
       "attempts": 5,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:28:51.851Z",
       "repairable": true,
       "lastResult": "no_usable_song_source",
@@ -54461,12 +54470,12 @@
     },
     {
       "videoId": "A8gUtZAU9rA",
-      "attempts": 3,
+      "attempts": 4,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:18:59.089Z",
+      "nextEligibleAt": "2026-12-19T01:39:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T16:57:59.089Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "A8oiQ6XZIe0",
@@ -56486,12 +56495,12 @@
     },
     {
       "videoId": "AZusWjmfhsw",
-      "attempts": 1,
+      "attempts": 2,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:21:46.329Z",
+      "nextEligibleAt": "2026-12-18T20:37:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T19:04:46.329Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "A_-dqz4UH9I",
@@ -58934,12 +58943,12 @@
     },
     {
       "videoId": "B3G9qKD2GEU",
-      "attempts": 3,
+      "attempts": 4,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:24:13.264Z",
+      "nextEligibleAt": "2026-12-18T23:57:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T17:44:13.264Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "B3GDGDgWTZ0",
@@ -61077,7 +61086,7 @@
     {
       "videoId": "BWbZHshnzpU",
       "attempts": 3,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:53:13.264Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
@@ -61644,7 +61653,7 @@
     {
       "videoId": "Bd-UcjBbcKk",
       "attempts": 3,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:18:59.089Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
@@ -62018,6 +62027,15 @@
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
       "lastAttemptAt": "2026-11-11T13:20:34.855Z"
+    },
+    {
+      "videoId": "BiI2o4QSBLA",
+      "attempts": 1,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-18T20:01:02.028Z",
+      "repairable": true,
+      "lastResult": "no_timestamp_candidates",
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "BiMBbpKRf3U",
@@ -66225,7 +66243,7 @@
     {
       "videoId": "CXUSxBN1bjs",
       "attempts": 4,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:52:32.588Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
@@ -66503,12 +66521,12 @@
     },
     {
       "videoId": "C_qQBXjZQNw",
-      "attempts": 5,
+      "attempts": 6,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:19:50.990Z",
+      "nextEligibleAt": "2026-12-19T19:25:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T07:30:50.990Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "Ca120JR0m_s",
@@ -67557,7 +67575,7 @@
     {
       "videoId": "CnftzJtG4mE",
       "attempts": 4,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:13:22.521Z",
       "repairable": true,
       "lastResult": "no_usable_song_source",
@@ -68466,7 +68484,7 @@
     {
       "videoId": "CyjGLafWTBM",
       "attempts": 4,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:52:32.588Z",
       "repairable": true,
       "lastResult": "no_usable_song_source",
@@ -68987,12 +69005,12 @@
     },
     {
       "videoId": "D3pXsMd-8Jc",
-      "attempts": 3,
-      "retryDue": true,
-      "nextEligibleAt": "2026-12-18T19:06:59.089Z",
+      "attempts": 4,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-19T01:08:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T16:57:59.089Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "D3s3Kj-vN94",
@@ -70887,7 +70905,7 @@
     {
       "videoId": "DRjeTxaTetI",
       "attempts": 2,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:47:46.329Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
@@ -77717,12 +77735,12 @@
     },
     {
       "videoId": "EqiTh11N3sA",
-      "attempts": 4,
+      "attempts": 5,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:24:44.176Z",
+      "nextEligibleAt": "2026-12-19T06:50:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T14:48:44.176Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "Eqj4rg8GB0s",
@@ -78860,12 +78878,12 @@
     },
     {
       "videoId": "F4NOB4PlFWo",
-      "attempts": 3,
+      "attempts": 4,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:21:13.264Z",
+      "nextEligibleAt": "2026-12-18T23:50:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T17:44:13.264Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "F4kyCCKlFKE",
@@ -83504,12 +83522,12 @@
     },
     {
       "videoId": "Fw13WsW1tUo",
-      "attempts": 1,
+      "attempts": 2,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:21:46.329Z",
+      "nextEligibleAt": "2026-12-18T20:39:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T19:04:46.329Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "Fw4cSlH1fUE",
@@ -89146,15 +89164,6 @@
       "lastAttemptAt": "2026-10-08T11:09:54.249Z"
     },
     {
-      "videoId": "H2LQLaGFntw",
-      "attempts": 5,
-      "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:45:42.983Z",
-      "repairable": true,
-      "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T06:47:42.983Z"
-    },
-    {
       "videoId": "H2VpmxdQ_Mg",
       "attempts": 3,
       "retryDue": true,
@@ -89549,6 +89558,15 @@
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
       "lastAttemptAt": "2026-12-04T16:08:45.346Z"
+    },
+    {
+      "videoId": "H7w76FmgdhQ",
+      "attempts": 1,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-18T20:02:02.028Z",
+      "repairable": true,
+      "lastResult": "no_timestamp_candidates",
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "H89KCIW97MA",
@@ -93441,7 +93459,7 @@
     {
       "videoId": "HxDjfVjVTRI",
       "attempts": 1,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:17:46.329Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
@@ -107481,7 +107499,7 @@
     {
       "videoId": "KmVWUK5ptPI",
       "attempts": 6,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:30:56.889Z",
       "repairable": true,
       "lastResult": "no_usable_song_source",
@@ -109002,7 +109020,7 @@
     {
       "videoId": "L4cwetH-hOs",
       "attempts": 5,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:54:41.791Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
@@ -109853,6 +109871,15 @@
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
       "lastAttemptAt": "2026-10-08T13:57:47.939Z"
+    },
+    {
+      "videoId": "LEzZJrxCS9I",
+      "attempts": 1,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-18T20:05:02.028Z",
+      "repairable": true,
+      "lastResult": "no_timestamp_candidates",
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "LF65zFGH3h8",
@@ -112772,12 +112799,12 @@
     },
     {
       "videoId": "LslEzWi49jA",
-      "attempts": 1,
+      "attempts": 2,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:17:46.329Z",
+      "nextEligibleAt": "2026-12-18T20:27:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T19:04:46.329Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "Lso5UEvlJ9U",
@@ -122664,7 +122691,7 @@
     {
       "videoId": "NynbGWNOR_I",
       "attempts": 4,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:47:44.176Z",
       "repairable": true,
       "lastResult": "no_usable_song_source",
@@ -124932,7 +124959,7 @@
     {
       "videoId": "ORCGfBYMp3Y",
       "attempts": 5,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:50:50.990Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
@@ -131924,12 +131951,12 @@
     },
     {
       "videoId": "PtT77hmXfs8",
-      "attempts": 3,
-      "retryDue": true,
-      "nextEligibleAt": "2026-12-18T19:09:59.089Z",
+      "attempts": 4,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-19T01:16:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T16:57:59.089Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "PtY19O0DXnE",
@@ -133131,7 +133158,7 @@
     {
       "videoId": "QAVnRsAgFVM",
       "attempts": 4,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:27:22.521Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
@@ -134750,12 +134777,12 @@
     },
     {
       "videoId": "QY5gMOlB-nw",
-      "attempts": 3,
+      "attempts": 4,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:43:13.264Z",
+      "nextEligibleAt": "2026-12-19T00:43:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T17:44:13.264Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "QY8-6Ej6GMY",
@@ -140302,6 +140329,15 @@
       "lastAttemptAt": "2026-10-08T01:44:03.470Z"
     },
     {
+      "videoId": "Ri6xefRvkDc",
+      "attempts": 1,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-18T20:02:02.028Z",
+      "repairable": true,
+      "lastResult": "no_timestamp_candidates",
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
+    },
+    {
       "videoId": "RiDYVh_92EI",
       "attempts": 5,
       "retryDue": true,
@@ -142067,12 +142103,12 @@
     },
     {
       "videoId": "S4yf3_u2EgU",
-      "attempts": 1,
+      "attempts": 2,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:21:46.329Z",
+      "nextEligibleAt": "2026-12-18T20:39:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T19:04:46.329Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "S4yrCepZMY8",
@@ -143858,12 +143894,12 @@
     },
     {
       "videoId": "SQrfdQZDUKg",
-      "attempts": 1,
-      "retryDue": true,
-      "nextEligibleAt": "2026-12-18T13:05:08.804Z",
+      "attempts": 2,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-18T20:39:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T12:48:08.804Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "SR73oBDVzj4",
@@ -154703,12 +154739,12 @@
     },
     {
       "videoId": "Uar7mzUCI5w",
-      "attempts": 3,
+      "attempts": 4,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:13:59.089Z",
+      "nextEligibleAt": "2026-12-19T01:28:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T16:57:59.089Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "UbJOWPwToyA",
@@ -161461,6 +161497,15 @@
       "lastAttemptAt": "2026-11-12T22:04:14.232Z"
     },
     {
+      "videoId": "VxFXjgJ4JMc",
+      "attempts": 1,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-18T20:05:02.028Z",
+      "repairable": true,
+      "lastResult": "no_timestamp_candidates",
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
+    },
+    {
       "videoId": "VxKCRmNISCk",
       "attempts": 1,
       "retryDue": true,
@@ -163475,6 +163520,15 @@
       "repairable": true,
       "lastResult": "no_usable_song_source",
       "lastAttemptAt": "2026-10-06T07:57:29.137Z"
+    },
+    {
+      "videoId": "WLFn2GQnqd4",
+      "attempts": 1,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-18T19:59:02.028Z",
+      "repairable": true,
+      "lastResult": "no_timestamp_candidates",
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "WLORAH3dteQ",
@@ -167105,12 +167159,12 @@
     },
     {
       "videoId": "X3Mlle3Swp8",
-      "attempts": 1,
+      "attempts": 2,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:17:46.329Z",
+      "nextEligibleAt": "2026-12-18T20:25:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T19:04:46.329Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "X3WtbLe23-Q",
@@ -172466,6 +172520,15 @@
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
       "lastAttemptAt": "2026-12-08T16:34:43.178Z"
+    },
+    {
+      "videoId": "Y7NARbHQ0IU",
+      "attempts": 1,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-18T20:04:02.028Z",
+      "repairable": true,
+      "lastResult": "no_usable_song_source",
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "Y7S5CVHbftQ",
@@ -179786,12 +179849,12 @@
     },
     {
       "videoId": "Z_7QFC-1ivM",
-      "attempts": 3,
+      "attempts": 4,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:36:13.264Z",
+      "nextEligibleAt": "2026-12-19T00:26:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T17:44:13.264Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "Z_ClDQtySk0",
@@ -180296,6 +180359,15 @@
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
       "lastAttemptAt": "2026-10-06T12:54:39.542Z"
+    },
+    {
+      "videoId": "ZgYZpgNEML0",
+      "attempts": 1,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-18T20:03:02.028Z",
+      "repairable": true,
+      "lastResult": "no_usable_song_source",
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "ZgZ23UdhZEI",
@@ -186743,12 +186815,12 @@
     },
     {
       "videoId": "_tbBjbAc0EM",
-      "attempts": 3,
-      "retryDue": true,
-      "nextEligibleAt": "2026-12-18T19:05:59.089Z",
+      "attempts": 4,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-19T01:08:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T16:57:59.089Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "_th5CJL18gs",
@@ -187149,7 +187221,7 @@
     {
       "videoId": "_z20l-nldLA",
       "attempts": 1,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:17:46.329Z",
       "repairable": true,
       "lastResult": "no_usable_song_source",
@@ -193943,12 +194015,12 @@
     },
     {
       "videoId": "bKRvcqsrs3U",
-      "attempts": 2,
+      "attempts": 3,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:15:07.458Z",
+      "nextEligibleAt": "2026-12-18T21:55:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T18:27:07.458Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "bKq6L_5JtTE",
@@ -198353,12 +198425,12 @@
     },
     {
       "videoId": "cAdQViDY6dg",
-      "attempts": 1,
-      "retryDue": true,
-      "nextEligibleAt": "2026-12-18T15:41:32.588Z",
+      "attempts": 2,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-18T20:23:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T15:29:32.588Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "cAeD1IA_T8I",
@@ -201000,7 +201072,7 @@
     {
       "videoId": "ckPj4tzW6PU",
       "attempts": 6,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:27:56.889Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
@@ -201405,7 +201477,7 @@
     {
       "videoId": "codAcJTteJE",
       "attempts": 5,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:50:42.983Z",
       "repairable": true,
       "lastResult": "no_usable_song_source",
@@ -203223,7 +203295,7 @@
     {
       "videoId": "dBbyzubJ9uk",
       "attempts": 6,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:22:56.889Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
@@ -205265,12 +205337,12 @@
     },
     {
       "videoId": "dcXpWVAFQgo",
-      "attempts": 2,
+      "attempts": 3,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:46:46.329Z",
+      "nextEligibleAt": "2026-12-18T21:39:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T19:04:46.329Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "dcYDHg2vXY4",
@@ -208217,12 +208289,12 @@
     },
     {
       "videoId": "eCVx-QdKRzI",
-      "attempts": 1,
+      "attempts": 2,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:18:46.329Z",
+      "nextEligibleAt": "2026-12-18T20:29:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T19:04:46.329Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "eCjOFKjYoqc",
@@ -214887,7 +214959,7 @@
     {
       "videoId": "f_TqBtVMiYQ",
       "attempts": 1,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:19:46.329Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
@@ -215720,6 +215792,15 @@
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
       "lastAttemptAt": "2026-11-30T18:07:20.667Z"
+    },
+    {
+      "videoId": "fjNxMTLPG1Y",
+      "attempts": 1,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-18T20:00:02.028Z",
+      "repairable": true,
+      "lastResult": "no_usable_song_source",
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "fjYNN5uiWaQ",
@@ -218774,12 +218855,12 @@
     },
     {
       "videoId": "gMbLi2CDEgw",
-      "attempts": 1,
+      "attempts": 2,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:18:46.329Z",
+      "nextEligibleAt": "2026-12-18T20:29:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T19:04:46.329Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "gMbPi1q3h2s",
@@ -223581,7 +223662,7 @@
     {
       "videoId": "hKs8KL2pIg0",
       "attempts": 6,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:55:56.889Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
@@ -223760,12 +223841,12 @@
     },
     {
       "videoId": "hNxZmFDo4b4",
-      "attempts": 2,
-      "retryDue": true,
-      "nextEligibleAt": "2026-12-18T19:13:07.458Z",
+      "attempts": 3,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-18T21:50:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T18:27:07.458Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "hNyUo-aimF0",
@@ -226182,7 +226263,7 @@
     {
       "videoId": "hqOL0xqBFB8",
       "attempts": 5,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:20:51.851Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
@@ -227927,12 +228008,12 @@
     },
     {
       "videoId": "iEx69JVsqXQ",
-      "attempts": 3,
-      "retryDue": true,
-      "nextEligibleAt": "2026-12-18T19:05:59.089Z",
+      "attempts": 4,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-19T01:07:02.028Z",
       "repairable": true,
       "lastResult": "no_usable_song_source",
-      "lastAttemptAt": "2026-12-18T16:57:59.089Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "iFFB71qzEO0",
@@ -229683,7 +229764,7 @@
     {
       "videoId": "icjd_c12yiw",
       "attempts": 5,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:26:44.471Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
@@ -230642,6 +230723,15 @@
       "repairable": true,
       "lastResult": "no_usable_song_source",
       "lastAttemptAt": "2026-10-25T00:54:01.661Z"
+    },
+    {
+      "videoId": "ir3IaYpEfzw",
+      "attempts": 1,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-18T20:00:02.028Z",
+      "repairable": true,
+      "lastResult": "no_timestamp_candidates",
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "ir3uut4U_eE",
@@ -240580,6 +240670,15 @@
       "lastAttemptAt": "2026-10-23T13:37:58.648Z"
     },
     {
+      "videoId": "kiN279OhHys",
+      "attempts": 1,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-18T20:02:02.028Z",
+      "repairable": true,
+      "lastResult": "no_timestamp_candidates",
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
+    },
+    {
       "videoId": "kiUU1dOuBvk",
       "attempts": 6,
       "retryDue": true,
@@ -249050,12 +249149,12 @@
     },
     {
       "videoId": "mSqhpVS0MfM",
-      "attempts": 5,
+      "attempts": 6,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:39:50.990Z",
+      "nextEligibleAt": "2026-12-19T20:05:02.028Z",
       "repairable": true,
       "lastResult": "no_usable_song_source",
-      "lastAttemptAt": "2026-12-18T07:30:50.990Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "mStXOFTG9jk",
@@ -251517,7 +251616,7 @@
     {
       "videoId": "mxYZt1ZWRag",
       "attempts": 2,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:44:46.329Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
@@ -253106,6 +253205,15 @@
       "repairable": true,
       "lastResult": "no_usable_song_source",
       "lastAttemptAt": "2026-10-07T11:33:46.170Z"
+    },
+    {
+      "videoId": "nF64Elaihbg",
+      "attempts": 1,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-18T20:01:02.028Z",
+      "repairable": true,
+      "lastResult": "no_timestamp_candidates",
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "nFAVtOj_8Ps",
@@ -257716,15 +257824,6 @@
       "lastAttemptAt": "2026-10-07T12:47:29.730Z"
     },
     {
-      "videoId": "o7idWGcygyc",
-      "attempts": 5,
-      "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:24:50.990Z",
-      "repairable": true,
-      "lastResult": "no_usable_song_source",
-      "lastAttemptAt": "2026-12-18T07:30:50.990Z"
-    },
-    {
       "videoId": "o7oqrkaAsSg",
       "attempts": 1,
       "retryDue": true,
@@ -258725,12 +258824,12 @@
     },
     {
       "videoId": "oM59lDPtOc4",
-      "attempts": 4,
+      "attempts": 5,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:33:32.588Z",
+      "nextEligibleAt": "2026-12-19T05:32:02.028Z",
       "repairable": true,
       "lastResult": "no_usable_song_source",
-      "lastAttemptAt": "2026-12-18T15:29:32.588Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "oM6Qa1bImpQ",
@@ -264918,7 +265017,7 @@
     {
       "videoId": "pdOTKHZ2Ac4",
       "attempts": 3,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:44:13.264Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
@@ -268095,7 +268194,7 @@
     {
       "videoId": "qGprd7GW03Q",
       "attempts": 2,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:53:46.329Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
@@ -276067,6 +276166,15 @@
       "lastAttemptAt": "2026-11-22T16:24:48.308Z"
     },
     {
+      "videoId": "rupnqxr8YP4",
+      "attempts": 1,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-18T20:03:02.028Z",
+      "repairable": true,
+      "lastResult": "no_timestamp_candidates",
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
+    },
+    {
       "videoId": "ruwyykXMAmQ",
       "attempts": 2,
       "retryDue": true,
@@ -276204,7 +276312,7 @@
     {
       "videoId": "rwWiTyeY7qs",
       "attempts": 5,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:30:51.851Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
@@ -278822,12 +278930,12 @@
     },
     {
       "videoId": "sUOo5JPFqUg",
-      "attempts": 3,
-      "retryDue": true,
-      "nextEligibleAt": "2026-12-18T19:05:59.089Z",
+      "attempts": 4,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-19T01:07:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T16:57:59.089Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "sUSUUV3_iaU",
@@ -286364,12 +286472,12 @@
     },
     {
       "videoId": "tyEh-3bh4e4",
-      "attempts": 1,
+      "attempts": 2,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:21:46.329Z",
+      "nextEligibleAt": "2026-12-18T20:37:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T19:04:46.329Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "tyIW6ZBd7xg",
@@ -287499,7 +287607,7 @@
     {
       "videoId": "uDVqr0wx_dU",
       "attempts": 6,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:38:56.889Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
@@ -289856,12 +289964,12 @@
     },
     {
       "videoId": "uiKRnrgOIgU",
-      "attempts": 5,
+      "attempts": 6,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:42:42.983Z",
+      "nextEligibleAt": "2026-12-19T21:37:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T06:47:42.983Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "uiKetBfFQZ4",
@@ -293799,7 +293907,7 @@
     {
       "videoId": "vUYdhLeUQCM",
       "attempts": 2,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:50:46.329Z",
       "repairable": true,
       "lastResult": "no_usable_song_source",
@@ -294904,6 +295012,15 @@
       "lastAttemptAt": "2026-10-08T02:26:58.347Z"
     },
     {
+      "videoId": "viGNUuk3cuM",
+      "attempts": 1,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-18T20:00:02.028Z",
+      "repairable": true,
+      "lastResult": "no_timestamp_candidates",
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
+    },
+    {
       "videoId": "vieI2j5VvMY",
       "attempts": 1,
       "retryDue": true,
@@ -295265,12 +295382,12 @@
     },
     {
       "videoId": "vni4P8j5blU",
-      "attempts": 1,
+      "attempts": 2,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:16:46.329Z",
+      "nextEligibleAt": "2026-12-18T20:24:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T19:04:46.329Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "vnlshaY_684",
@@ -297164,12 +297281,12 @@
     },
     {
       "videoId": "wASXb0dJRBs",
-      "attempts": 1,
+      "attempts": 2,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:17:46.329Z",
+      "nextEligibleAt": "2026-12-18T20:25:02.028Z",
       "repairable": true,
       "lastResult": "no_usable_song_source",
-      "lastAttemptAt": "2026-12-18T19:04:46.329Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "wA_CCMdOZnY",
@@ -299864,12 +299981,12 @@
     },
     {
       "videoId": "wiGWlZlZ5bE",
-      "attempts": 1,
+      "attempts": 2,
       "retryDue": false,
-      "nextEligibleAt": "2026-12-18T19:19:46.329Z",
+      "nextEligibleAt": "2026-12-18T20:31:02.028Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
-      "lastAttemptAt": "2026-12-18T19:04:46.329Z"
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "wiPZ7kHA4nU",
@@ -301616,6 +301733,15 @@
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
       "lastAttemptAt": "2026-10-15T17:10:49.382Z"
+    },
+    {
+      "videoId": "x5PAbjKnS1s",
+      "attempts": 1,
+      "retryDue": false,
+      "nextEligibleAt": "2026-12-18T20:03:02.028Z",
+      "repairable": true,
+      "lastResult": "no_timestamp_candidates",
+      "lastAttemptAt": "2026-12-18T19:47:02.028Z"
     },
     {
       "videoId": "x5Pb7Cjg_5A",
@@ -310179,7 +310305,7 @@
     {
       "videoId": "yoApKjuOdQA",
       "attempts": 3,
-      "retryDue": false,
+      "retryDue": true,
       "nextEligibleAt": "2026-12-18T19:54:13.264Z",
       "repairable": true,
       "lastResult": "no_timestamp_candidates",
