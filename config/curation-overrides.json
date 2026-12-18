@@ -103812,6 +103812,83 @@
       "reviewedBy": "dot",
       "reviewedAt": "2026-12-02T16:15:00+08:00",
       "note": "The 1:45:50 mark celebrates reaching 900 subscribers, between two credited acoustic songs. Keep all other 11 performers, starts and original text."
+    },
+    {
+      "action": "replace_entry",
+      "videoId": "dbN2NMYixEo",
+      "occurrenceId": "dbN2NMYixEo:297:6167",
+      "seconds": 6167,
+      "sourceId": "UgwBoMsruuQlEl0Xdvx4AaABAg",
+      "sourceHash": "caaeebf67afaeefe3f506e0218403e11d24b8feba9dd81f2f31bafa302c554fc",
+      "rawHash": "5352b1eb2aabb7972c9b918496eae05f826254f5835dece969866b1d7a07072c",
+      "reason": "reviewed_misplaced_song_credit",
+      "reviewedBy": "dot",
+      "reviewedAt": "2026-12-09T10:00:00+08:00",
+      "note": "Restore the exact song title and credit supported by the original replay setlist and published release. Do not change the timestamp, raw provenance, or unrelated takes.",
+      "replacement": {
+        "title": "パラメタ",
+        "artist": "40mP feat. 初音ミク"
+      }
+    },
+    {
+      "action": "replace_entry",
+      "videoId": "dbN2NMYixEo",
+      "occurrenceId": "dbN2NMYixEo:344:7253",
+      "seconds": 7253,
+      "sourceId": "UgwBoMsruuQlEl0Xdvx4AaABAg",
+      "sourceHash": "caaeebf67afaeefe3f506e0218403e11d24b8feba9dd81f2f31bafa302c554fc",
+      "rawHash": "b88c31353e505a2c9a4a8b981b6a715c78333ad91401eb8104a2f1ed3b25378a",
+      "reason": "reviewed_misplaced_song_credit",
+      "reviewedBy": "dot",
+      "reviewedAt": "2026-12-09T10:00:00+08:00",
+      "note": "Restore the exact song title and credit supported by the original replay setlist and published release. Do not change the timestamp, raw provenance, or unrelated takes.",
+      "replacement": {
+        "title": "キリトリセン",
+        "artist": "40mP feat. GUMI"
+      }
+    },
+    {
+      "action": "replace_entry",
+      "videoId": "xmWuNW91ajA",
+      "occurrenceId": "xmWuNW91ajA:4:231",
+      "seconds": 231,
+      "sourceId": "Ugy7L_f5w7noWuE9Q1d4AaABAg",
+      "sourceHash": "cb983b46dab300977ede81784489b7296c75377a9ae0041a95458db23ecdbeb2",
+      "rawHash": "afa233b66fc937e92a12cb06e8851dc34d5e9e3471474f772f797d830d0336c9",
+      "reason": "reviewed_misplaced_song_credit",
+      "reviewedBy": "dot",
+      "reviewedAt": "2026-12-09T10:00:00+08:00",
+      "note": "Restore the exact song title and credit supported by the original replay setlist and published release. Do not change the timestamp, raw provenance, or unrelated takes.",
+      "replacement": {
+        "title": "フタリボシ",
+        "artist": "40mP feat. 初音ミク・GUMI"
+      }
+    },
+    {
+      "action": "drop_entry",
+      "videoId": "dbN2NMYixEo",
+      "occurrenceId": "dbN2NMYixEo:718:6167",
+      "seconds": 6167,
+      "sourceId": "UgwBoMsruuQlEl0Xdvx4AaABAg",
+      "sourceHash": "caaeebf67afaeefe3f506e0218403e11d24b8feba9dd81f2f31bafa302c554fc",
+      "rawHash": "5352b1eb2aabb7972c9b918496eae05f826254f5835dece969866b1d7a07072c",
+      "reason": "reviewed_exact_same_occurrence_parser_shadow",
+      "reviewedBy": "dot",
+      "reviewedAt": "2026-12-09T10:00:00+08:00",
+      "note": "Identical raw comment, song, performer, and timestamp as retained signed take. Prevent the old parser shadow from resurfacing after restoring credit."
+    },
+    {
+      "action": "drop_entry",
+      "videoId": "dbN2NMYixEo",
+      "occurrenceId": "dbN2NMYixEo:765:7253",
+      "seconds": 7253,
+      "sourceId": "UgwBoMsruuQlEl0Xdvx4AaABAg",
+      "sourceHash": "caaeebf67afaeefe3f506e0218403e11d24b8feba9dd81f2f31bafa302c554fc",
+      "rawHash": "b88c31353e505a2c9a4a8b981b6a715c78333ad91401eb8104a2f1ed3b25378a",
+      "reason": "reviewed_exact_same_occurrence_parser_shadow",
+      "reviewedBy": "dot",
+      "reviewedAt": "2026-12-09T10:00:00+08:00",
+      "note": "Identical raw comment, song, performer, and timestamp as retained signed take. Prevent the old parser shadow from resurfacing after restoring credit."
     }
   ],
   "updatedAt": "2026-10-28T22:03:17.561Z",
