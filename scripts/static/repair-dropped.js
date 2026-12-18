@@ -27,6 +27,7 @@ const {
   nextEligibleMs: retryEligibleMs,
   retryLadderMinutes,
 } = require("./no-song-retry");
+const { readChannelSetlistImports } = require("./collect-and-build");
 const ROOT = path.resolve(__dirname, "../..");
 const DATA_ROOT = path.resolve(process.env.STATIC_DATA_ROOT || path.join(ROOT, "data/static/v1"));
 const NOW = new Date(process.env.STATIC_NOW || Date.now());
@@ -70,11 +71,22 @@ function main() {
   const noSongAttempts = state.noSongAttempts || {};
   const queuedVideoIds = new Set((state.queue || []).map((entry) => entry.videoId));
   const queuedMetadataRepairCount = metadataIncomplete.filter((videoId) => queuedVideoIds.has(videoId)).length;
-  const dropped = processed.filter((videoId) => !published.has(videoId));
   const attemptsFor = (videoId) => Number(noSongAttempts[videoId]?.attempts || 0);
   const nowMs = NOW.getTime();
   const priorityIds = readPriorityIds();
   const prioritySet = new Set(priorityIds);
+  // A positive import is already a source for Pages even when it has no day shard.
+  // Only use validated imports; an audit without songs is not publication evidence.
+  // Existing explicit repair requests and native no-song retry records still win.
+  let importedSetlists = new Set();
+  try {
+    importedSetlists = new Set(readChannelSetlistImports(DATA_ROOT).flatMap(({ videos }) => videos.map(({ videoId }) => videoId)));
+  } catch (error) {
+    // Malformed imports are diagnosed by the collector. Preserve repair eligibility here.
+    console.warn(`[static-repair] skipping import-aware filtering: ${error.message}`);
+  }
+  const dropped = processed.filter((id) => !published.has(id) &&
+    (!importedSetlists.has(id) || prioritySet.has(id) || Object.hasOwn(noSongAttempts, id)));
   // The retry pool is the union of every recorded zero-song verdict and the legacy terminal set
   // (ids the old code marked processed even though they never reached a day shard). Nothing in
   // it is ever retired; the ladder only spaces the next attempt out.
