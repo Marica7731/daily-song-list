@@ -21,6 +21,7 @@ const { buildQualityReview } = require("./quality-review");
 const { canonicalizeStaticSong, shouldPublishStaticSong } = require("./yorushika-catalog");
 
 const { loadReviewedSetlistAdditions, applyReviewedSetlistAdditions } = require("./reviewed-setlist-additions");
+const { applyReviewedVideoChannelIdentity, readReviewedVideoChannelIdentities } = require("./reviewed-video-channel-identities");
 
 const ROOT = path.resolve(__dirname, "../..");
 const REVIEWED_SETLIST_ADDITIONS_PATH = path.join(ROOT, "config/reviewed-static-setlist-additions.json");
@@ -422,7 +423,11 @@ function normalizeVideo(detail, candidate, now) {
 function buildStaticSite(dataRoot, state, now, options = {}) {
   const channelSetlistImports = options.channelSetlistImports || readChannelSetlistImports(dataRoot);
   const curationContext = loadCurationContext();
-  const baselineVideos = readDayVideos(dataRoot, channelSetlistImports, curationContext).filter((video) => !isStaticBlockedChannel(video));
+  const reviewedChannelIdentities = options.reviewedChannelIdentities ||
+    readReviewedVideoChannelIdentities(path.join(ROOT, "config/reviewed-video-channel-identities.json"));
+  const baselineVideos = readDayVideos(dataRoot, channelSetlistImports, curationContext)
+    .map((video) => applyReviewedVideoChannelIdentity(video, reviewedChannelIdentities))
+    .filter((video) => !isStaticBlockedChannel(video));
   const additions = loadReviewedSetlistAdditions(REVIEWED_SETLIST_ADDITIONS_PATH);
   const inputVideos = additions.length ? applyReviewedSetlistAdditions(baselineVideos, additions, {
     project: (video, songs) => curatePublishedVideo({ ...video, songs }, curationContext).songs,
