@@ -1,17 +1,17 @@
-STATIC_REPAIR_PASS_BEGIN pass=1/1 at=2026-12-19T21:12:32Z
-[static-repair] processed=47512 published=34917 unpublished=12595 retryPool=35552 repairable=35552 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=392 [static-repair] retryDue=35042 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
+STATIC_REPAIR_PASS_BEGIN pass=1/1 at=2026-12-19T21:55:26Z
+[static-repair] processed=47516 published=34921 unpublished=12595 retryPool=35563 repairable=35563 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=423 [static-repair] retryDue=35084 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
 
 > daily-song-list@1.0.0 static:update
 > node scripts/static/collect-and-build.js
 
 [mygit:success] snapshots=1/1 rawItems=547 items=547 errors=0
-[static-update] inspection_eligible=349 cooling=0 unqueued_retry_due=22148 selected=0
-[static-update] snapshot=20261219T210024Z processed=0/0 pending=349 videos=30365 songs=389625
+[static-update] inspection_eligible=369 cooling=0 unqueued_retry_due=22172 selected=0
+[static-update] snapshot=20261219T214023Z processed=0/0 pending=369 videos=30369 songs=389682
 
 > daily-song-list@1.0.0 static:validate
 > node scripts/static/validate-static.js
 
-STATIC_DATA_OK videos=30365 songs=389625 processed=47512 pending=349
-[static-repair] processed=47512 published=34917 unpublished=12595 retryPool=35552 repairable=35552 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=409 [static-repair] retryDue=35046 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
-STATIC_REPAIR_PASS_END pass=1 dropped=35046
-STATIC_REPAIR_RUN_STATUS status=ok at=2026-12-19T21:15:36Z
+STATIC_DATA_OK videos=30369 songs=389682 processed=47516 pending=369
+[static-repair] processed=47516 published=34921 unpublished=12595 retryPool=35563 repairable=35563 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=429 [static-repair] retryDue=35091 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
+STATIC_REPAIR_PASS_END pass=1 dropped=35091
+STATIC_REPAIR_RUN_STATUS status=ok at=2026-12-19T21:58:53Z
