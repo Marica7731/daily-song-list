@@ -3683,18 +3683,19 @@
     {
       "action": "replace_entry",
       "videoId": "KtHV8Wl5gkA",
-      "occurrenceId": "",
+      "occurrenceId": "KtHV8Wl5gkA:Ugw5hHPiQDmndGudu914AaABAg:9447:9c702d15ebb9d845",
       "sourceId": "Ugw5hHPiQDmndGudu914AaABAg",
       "sourceHash": "bd25c889d82a55860de9401c7fe22e276d6d78d2b05b676d0d5f383d0714c80f",
       "seconds": 9447,
       "rawHash": "9c702d15ebb9d8455e4689e8174add8275af2e87720d66f0cff974c2f1127c06",
+      "reason": "confirmed_title_or_credit_parse_error",
+      "note": "20 is list position, not part of the song, and the parenthesis is a reading gloss. Official https://uni-mafumafu.jp/discography/76/",
+      "reviewedAt": "2026-12-13T08:33:00Z",
+      "reviewedBy": "dot",
       "replacement": {
-        "title": "20.1・2・3(ワン・ツー・スリー)"
-      },
-      "reason": "heartbeat_parser_corruption",
-      "note": "Codex heartbeat approved parser_corruption from sources/KtHV8Wl5gkA-bd25c889d82a55860de9.json",
-      "reviewedAt": "",
-      "reviewedBy": "codex-heartbeat"
+        "title": "1・2・3",
+        "artist": "After the Rain"
+      }
     },
     {
       "action": "replace_entry",
@@ -103812,6 +103813,91 @@
       "reviewedBy": "dot",
       "reviewedAt": "2026-12-02T16:15:00+08:00",
       "note": "The 1:45:50 mark celebrates reaching 900 subscribers, between two credited acoustic songs. Keep all other 11 performers, starts and original text."
+    },
+    {
+      "action": "replace_entry",
+      "videoId": "cNXIRo0xtV0",
+      "occurrenceId": "cNXIRo0xtV0:Ugw2GFNaFyXXmR1DqoZ4AaABAg:5398:90131c053f705d9a",
+      "sourceId": "Ugw2GFNaFyXXmR1DqoZ4AaABAg",
+      "sourceHash": "33fdb0b9d76f4a86c94a10b13a18643ad9a2057063c269d35f1cefdf1de5a74a",
+      "seconds": 5398,
+      "rawHash": "90131c053f705d9a54ddf15f853c8827faa19dd6509a13f157db7f1ea923b031",
+      "reason": "confirmed_title_or_credit_parse_error",
+      "note": "Remove the anime source note only. Official https://uni-mafumafu.jp/discography/76/",
+      "reviewedAt": "2026-12-13T08:33:00Z",
+      "reviewedBy": "dot",
+      "replacement": {
+        "title": "1・2・3",
+        "artist": "After the Rain"
+      }
+    },
+    {
+      "action": "replace_entry",
+      "videoId": "cK9I2bZi85Q",
+      "occurrenceId": "cK9I2bZi85Q:UgxdI1wi-_cpzIHI-Cl4AaABAg:3940:ce1fd8e3171d06f7",
+      "sourceId": "UgxdI1wi-_cpzIHI-Cl4AaABAg",
+      "sourceHash": "74dc3858358e162a94ce1e73f80760f4dc302ca5e315d172880837710433bc48",
+      "seconds": 3940,
+      "rawHash": "ce1fd8e3171d06f7b857d3b033019d907dbb30773d8b74382e1e703ad6f4bb2b",
+      "reason": "confirmed_title_or_credit_parse_error",
+      "note": "Internal // belongs to the official title, not artist delimiter. https://ogurayui-official.com/discography/detail/2260/",
+      "reviewedAt": "2026-12-13T08:33:00Z",
+      "reviewedBy": "dot",
+      "replacement": {
+        "title": "Empty//Princess.",
+        "artist": "小倉唯"
+      }
+    },
+    {
+      "action": "replace_entry",
+      "videoId": "gu1ICe1HGOE",
+      "occurrenceId": "gu1ICe1HGOE:UgymxVhQOxjVi1HGtgJ4AaABAg:2045:0b7194952aca3f70",
+      "sourceId": "UgymxVhQOxjVi1HGtgJ4AaABAg",
+      "sourceHash": "fdd1e582c2bc14d0affb3c2b7abcee52f082adce29deb94499f8ed48f72bba1c",
+      "seconds": 2045,
+      "rawHash": "0b7194952aca3f70da29a04fc1d86a13d0f4c242ef92a4d51a2bc856a91b2f08",
+      "reason": "confirmed_title_or_credit_parse_error",
+      "note": "Piano arrangement note came from the playlist; preserve true slashes. https://www.youtube.com/watch?v=mp2-w15SXms",
+      "reviewedAt": "2026-12-13T08:33:00Z",
+      "reviewedBy": "dot",
+      "replacement": {
+        "title": "W/X/Y",
+        "artist": "Tani Yuuki"
+      }
+    },
+    {
+      "action": "replace_entry",
+      "videoId": "lLTKTGjC2sM",
+      "occurrenceId": "lLTKTGjC2sM:UgyKKDQpooVftWcu5r94AaABAg:5493:99eebc1bf645daa1",
+      "sourceId": "UgyKKDQpooVftWcu5r94AaABAg",
+      "sourceHash": "ca86195268273e372b52757b210fdc817b37eb4b24533d2d4bdd32ffba2c2ffc",
+      "seconds": 5493,
+      "rawHash": "99eebc1bf645daa1315f7958e1685900e198c38ec1acac489c23c99468b79d05",
+      "reason": "confirmed_title_or_credit_parse_error",
+      "note": "33 is the trailing second component of 1:31:33, not the title. Keep the explicitly identified KINISHY version. https://www.youtube.com/watch?v=qPHbrHQ8tNg",
+      "reviewedAt": "2026-12-13T08:33:00Z",
+      "reviewedBy": "dot",
+      "replacement": {
+        "title": "Tiger - KINISHY ver from Audition “No No Girls”",
+        "artist": "No No Girls"
+      }
+    },
+    {
+      "action": "replace_entry",
+      "videoId": "QZeGlr7lLcc",
+      "occurrenceId": "QZeGlr7lLcc:Ugy77PGMXzsNEe5Oeol4AaABAg:779:30315d8c6b62a60e",
+      "sourceId": "Ugy77PGMXzsNEe5Oeol4AaABAg",
+      "sourceHash": "5dc8464828922c110ed92fd865963655bd4ab12452abec5cbb5bb18d7a880d73",
+      "seconds": 779,
+      "rawHash": "30315d8c6b62a60e821c8c567004b5d40b89ca99da18acc024bae01a157da2f6",
+      "reason": "confirmed_title_or_credit_parse_error",
+      "note": "Repair spelling and keep official original voice credit. https://www.youtube.com/watch?v=L13gCEZJVRU",
+      "reviewedAt": "2026-12-13T08:33:00Z",
+      "reviewedBy": "dot",
+      "replacement": {
+        "title": "Henceforth",
+        "artist": "Orangestar feat. IA"
+      }
     }
   ],
   "updatedAt": "2026-10-28T22:03:17.561Z",
