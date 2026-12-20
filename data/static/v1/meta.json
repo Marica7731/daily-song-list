@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "architecture": "github-actions-static-shards-v1",
-  "generatedAt": "2026-12-20T19:57:41.532Z",
+  "generatedAt": "2026-12-20T21:05:18.711Z",
   "continuityStart": "2026-06-26T00:07:13.845Z",
   "historyGaps": [
     {
@@ -352,20 +352,20 @@
     "shardCount": 57,
     "importedAt": "2026-08-31T19:54:26.743Z"
   },
-  "sourceSnapshotId": "20261220T194413Z",
-  "sourceCapturedAt": "2026-12-20T19:44:13.008Z",
+  "sourceSnapshotId": "20261220T205308Z",
+  "sourceCapturedAt": "2026-12-20T20:53:08.913Z",
   "sourceCoverage": {
     "provider": "Marica7731/mygit today snapshot",
     "status": "success",
     "fetchedSnapshots": 1,
     "selectedSnapshots": 1,
-    "candidateVideos": 597
+    "candidateVideos": 599
   },
-  "pendingVideoCount": 468,
-  "noSongRetryPoolCount": 34637,
-  "processedVideoCount": 47790,
-  "videoCount": 30641,
-  "songOccurrenceCount": 392558,
+  "pendingVideoCount": 476,
+  "noSongRetryPoolCount": 34655,
+  "processedVideoCount": 47801,
+  "videoCount": 30652,
+  "songOccurrenceCount": 392650,
   "quality": {
     "quarantinedOccurrences": 4136,
     "quarantinedVideos": 3126,
@@ -426,29 +426,29 @@
   "ranges": {
     "today": {
       "stats": {
-        "videoCount": 10,
-        "songOccurrenceCount": 83,
-        "pendingVideoCount": 2,
+        "videoCount": 11,
+        "songOccurrenceCount": 92,
+        "pendingVideoCount": 0,
         "quarantinedOccurrences": 0,
         "deduplicatedOccurrences": 0,
         "artistCatalogArchivedOccurrences": 0
       },
       "songs": {
-        "totalCount": 82,
+        "totalCount": 91,
         "pageCount": 2,
         "pageSize": 50,
         "pageNumberWidth": 4,
         "path": "rankings/today/songs/page-{page:04d}.json"
       },
       "artists": {
-        "totalCount": 57,
+        "totalCount": 58,
         "pageCount": 2,
         "pageSize": 50,
         "pageNumberWidth": 4,
         "path": "rankings/today/artists/page-{page:04d}.json"
       },
       "vtubers": {
-        "totalCount": 10,
+        "totalCount": 11,
         "pageCount": 1,
         "pageSize": 50,
         "pageNumberWidth": 4,
@@ -457,29 +457,29 @@
     },
     "3d": {
       "stats": {
-        "videoCount": 415,
-        "songOccurrenceCount": 4889,
-        "pendingVideoCount": 99,
+        "videoCount": 426,
+        "songOccurrenceCount": 4981,
+        "pendingVideoCount": 167,
         "quarantinedOccurrences": 5,
         "deduplicatedOccurrences": 9,
         "artistCatalogArchivedOccurrences": 1
       },
       "songs": {
-        "totalCount": 3350,
-        "pageCount": 67,
+        "totalCount": 3406,
+        "pageCount": 69,
         "pageSize": 50,
         "pageNumberWidth": 4,
         "path": "rankings/3d/songs/page-{page:04d}.json"
       },
       "artists": {
-        "totalCount": 1539,
-        "pageCount": 31,
+        "totalCount": 1569,
+        "pageCount": 32,
         "pageSize": 50,
         "pageNumberWidth": 4,
         "path": "rankings/3d/artists/page-{page:04d}.json"
       },
       "vtubers": {
-        "totalCount": 374,
+        "totalCount": 382,
         "pageCount": 8,
         "pageSize": 50,
         "pageNumberWidth": 4,
@@ -488,29 +488,29 @@
     },
     "7d": {
       "stats": {
-        "videoCount": 1214,
-        "songOccurrenceCount": 14954,
-        "pendingVideoCount": 406,
+        "videoCount": 1225,
+        "songOccurrenceCount": 15046,
+        "pendingVideoCount": 474,
         "quarantinedOccurrences": 12,
         "deduplicatedOccurrences": 31,
         "artistCatalogArchivedOccurrences": 1
       },
       "songs": {
-        "totalCount": 7980,
-        "pageCount": 160,
+        "totalCount": 8027,
+        "pageCount": 161,
         "pageSize": 50,
         "pageNumberWidth": 4,
         "path": "rankings/7d/songs/page-{page:04d}.json"
       },
       "artists": {
-        "totalCount": 3256,
+        "totalCount": 3278,
         "pageCount": 66,
         "pageSize": 50,
         "pageNumberWidth": 4,
         "path": "rankings/7d/artists/page-{page:04d}.json"
       },
       "vtubers": {
-        "totalCount": 872,
+        "totalCount": 879,
         "pageCount": 18,
         "pageSize": 50,
         "pageNumberWidth": 4,
@@ -519,29 +519,29 @@
     },
     "30d": {
       "stats": {
-        "videoCount": 6269,
-        "songOccurrenceCount": 76510,
-        "pendingVideoCount": 408,
+        "videoCount": 6280,
+        "songOccurrenceCount": 76602,
+        "pendingVideoCount": 476,
         "quarantinedOccurrences": 57,
         "deduplicatedOccurrences": 174,
         "artistCatalogArchivedOccurrences": 6
       },
       "songs": {
-        "totalCount": 26575,
-        "pageCount": 532,
+        "totalCount": 26606,
+        "pageCount": 533,
         "pageSize": 50,
         "pageNumberWidth": 4,
         "path": "rankings/30d/songs/page-{page:04d}.json"
       },
       "artists": {
-        "totalCount": 9631,
+        "totalCount": 9645,
         "pageCount": 193,
         "pageSize": 50,
         "pageNumberWidth": 4,
         "path": "rankings/30d/artists/page-{page:04d}.json"
       },
       "vtubers": {
-        "totalCount": 2310,
+        "totalCount": 2312,
         "pageCount": 47,
         "pageSize": 50,
         "pageNumberWidth": 4,
@@ -550,29 +550,29 @@
     },
     "all": {
       "stats": {
-        "videoCount": 30641,
-        "songOccurrenceCount": 392558,
-        "pendingVideoCount": 468,
+        "videoCount": 30652,
+        "songOccurrenceCount": 392650,
+        "pendingVideoCount": 476,
         "quarantinedOccurrences": 4136,
         "deduplicatedOccurrences": 941,
         "artistCatalogArchivedOccurrences": 27
       },
       "songs": {
-        "totalCount": 84144,
-        "pageCount": 1683,
+        "totalCount": 84168,
+        "pageCount": 1684,
         "pageSize": 50,
         "pageNumberWidth": 4,
         "path": "rankings/all/songs/page-{page:04d}.json"
       },
       "artists": {
-        "totalCount": 29478,
+        "totalCount": 29487,
         "pageCount": 590,
         "pageSize": 50,
         "pageNumberWidth": 4,
         "path": "rankings/all/artists/page-{page:04d}.json"
       },
       "vtubers": {
-        "totalCount": 7017,
+        "totalCount": 7018,
         "pageCount": 141,
         "pageSize": 50,
         "pageNumberWidth": 4,
