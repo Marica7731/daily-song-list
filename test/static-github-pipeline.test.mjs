@@ -821,6 +821,57 @@ test("repair audit survives a malformed day shard instead of aborting", () => {
   assert.deepEqual(state.queue.map((item) => item.videoId), ["droppedVideo1"]);
 });
 
+test("repair spends the bounded retry slot on unresolved reviewed videos instead of an imported setlist", () => {
+  const { execFileSync } = createRequire(import.meta.url)("node:child_process");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "dsl-repair-import-slot-"));
+  const dataRoot = path.join(root, "data/static/v1");
+  try {
+    const [imported, unresolved, neverQueued, cooling] = ["AAAAAAAAAAA", "BBBBBBBBBBB", "CCCCCCCCCCC", "DDDDDDDDDDD"];
+    const importsDir = path.join(dataRoot, "imports");
+    fs.mkdirSync(importsDir, { recursive: true });
+    fs.writeFileSync(path.join(importsDir, "reviewed.json"), JSON.stringify({
+      schemaVersion: 1, kind: "channel-setlists",
+      summary: {
+        candidateCount: 4, inspectedCount: 4, inspectedInLatestRun: 4,
+        setlistVideoCount: 1, auditCount: 4, occurrenceCount: 1,
+        noSongCount: 3, failedCount: 0, allCandidatesAccounted: true,
+      },
+      videos: [{ videoId: imported, title: "Existing reviewed archive", channelName: "Fixture",
+        songs: [{ seconds: 62, title: "Song A", artist: "Artist A" }] }],
+      audits: [imported, unresolved, neverQueued, cooling].map((videoId) => ({
+        videoId, result: videoId === imported ? "selected" : "no_timestamp_candidates",
+        selectedSongCount: videoId === imported ? 1 : 0,
+      })),
+    }));
+    const now = new Date("2026-10-04T00:00:00.000Z");
+    const hold = { attempts: 6, lastAttemptAt: now.toISOString(), lastResult: "no_timestamp_candidates" };
+    const statePath = path.join(dataRoot, "state.json");
+    fs.writeFileSync(statePath, JSON.stringify({
+      ...initialState(now), noSongAttemptsSchema: 2,
+      processedVideoIds: [imported, unresolved, cooling],
+      queue: [{ videoId: imported, sourceGroup: "static_repair" }],
+      noSongAttempts: { [cooling]: hold },
+    }));
+    execFileSync(process.execPath, ["scripts/static/repair-dropped.js"], {
+      env: { ...process.env, STATIC_DATA_ROOT: dataRoot, STATIC_REPAIR_SEED_LIMIT: "1",
+        STATIC_REPAIR_QUEUE_CAP: "1", STATIC_NOW: now.toISOString() },
+      stdio: "pipe",
+    });
+    const ledger = JSON.parse(fs.readFileSync(path.join(dataRoot, "recovery/dropped-videos.json"), "utf8"));
+    assert.equal(ledger.publishedVideoCount, 0, "a reviewed import does not change the native shard statistic");
+    assert.equal(ledger.totalDroppedVideoCount, 3);
+    assert.ok(!ledger.dropped.some((x) => x.videoId === imported || x.videoId === neverQueued));
+    const repaired = JSON.parse(fs.readFileSync(statePath, "utf8"));
+    assert.equal(repaired.queue.filter((x) => x.videoId === unresolved).length, 1);
+    reconcileChannelSetlistImports(repaired, dataRoot);
+    assert.deepEqual(repaired.queue.map((x) => x.videoId), [unresolved]);
+    assert.deepEqual(repaired.noSongAttempts[cooling], hold);
+    assert.ok(!repaired.processedVideoIds.includes(neverQueued));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("stale no-song retry counters are invalidated when the parser changes", () => {
   const requireChild = createRequire(import.meta.url);
   const { execFileSync } = requireChild("node:child_process");
@@ -1521,9 +1572,9 @@ test("verified channel setlist imports enter generated shards and clear audited 
     state.noSongAttempts = { AAAAAAAAAAA: 1, BBBBBBBBBBB: 2 };
     const imports = reconcileChannelSetlistImports(state, dataRoot);
     assert.equal(imports.length, 1);
-    assert.deepEqual(state.queue.map((item) => item.videoId), ["CCCCCCCCCCC"]);
-    assert.deepEqual(state.processedVideoIds, ["AAAAAAAAAAA", "BBBBBBBBBBB", "DDDDDDDDDDD"]);
-    assert.deepEqual(state.noSongAttempts, {});
+    assert.deepEqual(state.queue.map((item) => item.videoId), ["BBBBBBBBBBB", "CCCCCCCCCCC"]);
+    assert.deepEqual(state.processedVideoIds, ["AAAAAAAAAAA", "DDDDDDDDDDD"]);
+    assert.deepEqual(state.noSongAttempts, { BBBBBBBBBBB: 2 });
     assert.equal(state.channelSetlistImports[0].candidateCount, 2);
 
     const meta = buildStaticSite(dataRoot, state, now, { channelSetlistImports: imports, pageSize: 50, maxShardBytes: 4000000 });
