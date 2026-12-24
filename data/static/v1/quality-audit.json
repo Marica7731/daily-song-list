@@ -1,17 +1,17 @@
 {
-  "generatedAt": "2026-12-24T20:52:25.821Z",
+  "generatedAt": "2026-12-24T20:58:11.704Z",
   "schemaVersion": 1,
   "policy": "quarantine/dedupe/normalize derived pages only; retain unmodified days/* and state.json",
-  "inputVideos": 36644,
-  "inputOccurrences": 407987,
-  "visibleVideos": 31498,
-  "visibleOccurrences": 402827,
+  "inputVideos": 36656,
+  "inputOccurrences": 408125,
+  "visibleVideos": 31510,
+  "visibleOccurrences": 402964,
   "quarantinedOccurrences": 4139,
   "quarantinedVideos": 3126,
   "deduplicatedOccurrences": 994,
   "artistCatalogArchivedVideos": 3,
   "artistCatalogNormalizedOccurrences": 91,
-  "artistCatalogArchivedOccurrences": 27,
+  "artistCatalogArchivedOccurrences": 28,
   "normalizedArtistOccurrences": 491,
   "normalizedReleaseMetadataOccurrences": 1862,
   "repairedDateCreditOccurrences": 0,
@@ -33,7 +33,7 @@
     "confirmed_chat_segment_label": 2,
     "confirmed_stream_start_marker": 62,
     "reviewed_non_song_chapter_in_numbered_setlist": 29,
-    "outside_official_release_catalog": 27,
+    "outside_official_release_catalog": 28,
     "dated_future_stream_announcement": 7,
     "confirmed_stream_technical_note": 1,
     "bible_verse_broadcast": 4,
@@ -2976,7 +2976,8 @@
     "2026-12-24": {
       "quarantinedOccurrences": 0,
       "deduplicatedOccurrences": 15,
-      "byReason": {}
+      "byReason": {},
+      "artistCatalogArchivedOccurrences": 1
     },
     "2024-10-20": {
       "quarantinedOccurrences": 0,
@@ -17504,6 +17505,11 @@
       "quarantinedOccurrences": 0,
       "deduplicatedOccurrences": 5
     },
+    "vB6Ab6O4K1s": {
+      "quarantinedOccurrences": 0,
+      "deduplicatedOccurrences": 0,
+      "artistCatalogArchivedOccurrences": 1
+    },
     "ewbrnwMJUcQ": {
       "quarantinedOccurrences": 0,
       "deduplicatedOccurrences": 2
@@ -19809,15 +19815,15 @@
   "artistCatalogGate": {
     "artistCount": 1,
     "normalizedOccurrences": 91,
-    "archivedOccurrences": 27,
+    "archivedOccurrences": 28,
     "artists": [
       {
         "artistId": "kasamura-tota",
         "officialName": "傘村トータ",
         "maxUniqueTitles": 65,
         "publishedUniqueTitleCount": 33,
-        "archivedOccurrences": 27,
-        "archivedUniqueTitleCount": 19
+        "archivedOccurrences": 28,
+        "archivedUniqueTitleCount": 20
       }
     ]
   }
