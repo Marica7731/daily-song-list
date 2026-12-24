@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-24T01:57:34.830Z",
+  "generatedAt": "2026-12-24T02:31:01.107Z",
   "schemaVersion": 1,
   "policy": "quarantine/dedupe/normalize derived pages only; retain unmodified days/* and state.json",
-  "inputVideos": 36435,
-  "inputOccurrences": 405680,
-  "visibleVideos": 31290,
-  "visibleOccurrences": 400543,
-  "quarantinedOccurrences": 4138,
+  "inputVideos": 36440,
+  "inputOccurrences": 405759,
+  "visibleVideos": 31295,
+  "visibleOccurrences": 400621,
+  "quarantinedOccurrences": 4139,
   "quarantinedVideos": 3126,
   "deduplicatedOccurrences": 972,
   "artistCatalogArchivedVideos": 3,
@@ -31,7 +31,7 @@
     "unrelated_talk_show_listing": 159,
     "reused_description_across_unrelated_channels": 887,
     "confirmed_chat_segment_label": 2,
-    "confirmed_stream_start_marker": 61,
+    "confirmed_stream_start_marker": 62,
     "reviewed_non_song_chapter_in_numbered_setlist": 29,
     "outside_official_release_catalog": 27,
     "dated_future_stream_announcement": 7,
@@ -2967,9 +2967,11 @@
       "byReason": {}
     },
     "2026-12-23": {
-      "quarantinedOccurrences": 0,
+      "quarantinedOccurrences": 1,
       "deduplicatedOccurrences": 2,
-      "byReason": {}
+      "byReason": {
+        "confirmed_stream_start_marker": 1
+      }
     },
     "2024-10-20": {
       "quarantinedOccurrences": 0,
@@ -17464,6 +17466,10 @@
     "-4fI6cyoPC0": {
       "quarantinedOccurrences": 0,
       "deduplicatedOccurrences": 1
+    },
+    "jo2flsqmFEg": {
+      "quarantinedOccurrences": 1,
+      "deduplicatedOccurrences": 0
     },
     "W9xC3wTj6zU": {
       "quarantinedOccurrences": 0,
