@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-25T21:43:59.117Z",
+  "generatedAt": "2026-12-25T21:48:34.923Z",
   "schemaVersion": 1,
   "policy": "quarantine/dedupe/normalize derived pages only; retain unmodified days/* and state.json",
-  "inputVideos": 36963,
-  "inputOccurrences": 411747,
-  "visibleVideos": 31816,
-  "visibleOccurrences": 406578,
-  "quarantinedOccurrences": 4139,
+  "inputVideos": 36969,
+  "inputOccurrences": 411878,
+  "visibleVideos": 31822,
+  "visibleOccurrences": 406708,
+  "quarantinedOccurrences": 4140,
   "quarantinedVideos": 3126,
   "deduplicatedOccurrences": 1002,
   "artistCatalogArchivedVideos": 3,
@@ -25,7 +25,7 @@
     "reviewed_mixed_chapter_comment": 299,
     "reviewed_source_activity_chapter": 257,
     "confirmed_mc_break": 6,
-    "confirmed_talk_section": 54,
+    "confirmed_talk_section": 55,
     "confirmed_chat_section": 63,
     "unrelated_livestream_listing": 234,
     "unrelated_talk_show_listing": 159,
@@ -2974,9 +2974,11 @@
       }
     },
     "2026-12-24": {
-      "quarantinedOccurrences": 0,
+      "quarantinedOccurrences": 1,
       "deduplicatedOccurrences": 22,
-      "byReason": {},
+      "byReason": {
+        "confirmed_talk_section": 1
+      },
       "artistCatalogArchivedOccurrences": 1
     },
     "2026-12-25": {
@@ -17493,6 +17495,10 @@
     "N_cfFSSgZ1U": {
       "quarantinedOccurrences": 0,
       "deduplicatedOccurrences": 1
+    },
+    "VBXBXuuxf5E": {
+      "quarantinedOccurrences": 1,
+      "deduplicatedOccurrences": 0
     },
     "DYprka0jTT0": {
       "quarantinedOccurrences": 0,
