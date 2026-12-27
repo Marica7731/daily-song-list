@@ -27,6 +27,7 @@ const {
   nextEligibleMs: retryEligibleMs,
   retryLadderMinutes,
 } = require("./no-song-retry");
+const { readChannelSetlistImports, collectPublishedVideoIds, reconcileImportedCoverage } = require("./channel-setlist-imports");
 const ROOT = path.resolve(__dirname, "../..");
 const DATA_ROOT = path.resolve(process.env.STATIC_DATA_ROOT || path.join(ROOT, "data/static/v1"));
 const NOW = new Date(process.env.STATIC_NOW || Date.now());
@@ -65,7 +66,16 @@ function main() {
     state.noSongAttemptsSchema = NO_SONG_ATTEMPTS_SCHEMA;
     writeJson(statePath, state);
   }
-  const { ids: published, metadataIncomplete, unreadable } = collectPublishedVideoIds(DATA_ROOT);
+  const nativeCoverage = collectPublishedVideoIds(DATA_ROOT, { includePositiveIds: true });
+  const imports = readChannelSetlistImports(DATA_ROOT);
+  const { importedVideoIds, changed } = reconcileImportedCoverage(state, imports, nativeCoverage, NOW);
+  if (changed) {
+    state.updatedAt = NOW.toISOString();
+    writeJson(statePath, state);
+  }
+  const published = new Set([...nativeCoverage.ids, ...importedVideoIds]);
+  const metadataIncomplete = nativeCoverage.metadataIncomplete.filter((videoId) => !importedVideoIds.has(videoId));
+  const { unreadable } = nativeCoverage;
   const processed = [...new Set(state.processedVideoIds || [])].sort();
   const noSongAttempts = state.noSongAttempts || {};
   const queuedVideoIds = new Set((state.queue || []).map((entry) => entry.videoId));
@@ -194,47 +204,6 @@ function main() {
     `[static-repair] processed=${processed.length} published=${published.size} unpublished=${dropped.length} retryPool=${retryPool.length} repairable=${repairable.length} abandoned=0 priority=${priorityIds.length} noSongSchema=${state.noSongAttemptsSchema} unreadable=${unreadable.length} seeded=${seeded} queue=${(state.queue || []).length}`,
     `[static-repair] retryDue=${retryDueVideoIds.length} retryLadder=${RETRY_LADDER_MINUTES.join(",")}min`,
   );
-}
-
-// Reads every day shard and keeps only the ids, so a 70MB tree does not have to be held in
-// memory at once. Handles both shard layouts: single YYYY-MM-DD.json files and legacy
-// YYYY-MM-DD/part-NNNN.json directories.
-function collectPublishedVideoIds(dataRoot) {
-  const daysRoot = path.join(dataRoot, "days");
-  const ids = new Set();
-  const metadataIncomplete = [];
-  if (!fs.existsSync(daysRoot)) return { ids, metadataIncomplete, unreadable: [] };
-  const files = [];
-  for (const name of fs.readdirSync(daysRoot).sort()) {
-    const target = path.join(daysRoot, name);
-    if (/^\d{4}-\d{2}-\d{2}\.json$/u.test(name) && fs.statSync(target).isFile()) files.push(target);
-    if (/^\d{4}-\d{2}-\d{2}$/u.test(name) && fs.statSync(target).isDirectory()) {
-      for (const part of fs.readdirSync(target).filter((item) => /^part-\d{4}\.json$/u.test(item)).sort()) {
-        files.push(path.join(target, part));
-      }
-    }
-  }
-  const unreadable = [];
-  for (const file of files) {
-    // One malformed or truncated shard must not abort the whole audit: the repair pass
-    // depends on this number, and a single bad file used to block every recovery run.
-    try {
-      const shard = readJson(file);
-      for (const video of shard.videos || []) {
-        if (!video?.videoId) continue;
-        ids.add(video.videoId);
-        // An id-only repair whose watch metadata was unavailable still publishes its songs,
-        // but with an empty title/channel and the capture time as the publish date, which puts
-        // it in the wrong day shard. Those records need one more inspection.
-        if (!String(video.title || "").trim() || !String(video.channelName || "").trim()) {
-          metadataIncomplete.push(video.videoId);
-        }
-      }
-    } catch (error) {
-      unreadable.push({ file: path.relative(dataRoot, file), message: error.message });
-    }
-  }
-  return { ids, metadataIncomplete, unreadable };
 }
 
 function assertOwnedRoot(root) {
