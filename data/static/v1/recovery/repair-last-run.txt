@@ -1,12 +1,17 @@
-STATIC_REPAIR_PASS_BEGIN pass=1/1 at=2026-12-27T07:39:53Z
-[static-repair] processed=49445 published=36850 unpublished=12595 retryPool=38768 repairable=38768 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=504 [static-repair] retryDue=38301 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
+STATIC_REPAIR_PASS_BEGIN pass=1/1 at=2026-12-27T07:53:17Z
+[static-repair] processed=49459 published=36864 unpublished=12595 retryPool=38778 repairable=38778 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=412 [static-repair] retryDue=38232 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
 
 > daily-song-list@1.0.0 static:update
 > node scripts/static/collect-and-build.js
 
-[mygit:error] https://raw.githubusercontent.com/Marica7731/mygit/refs/heads/main/data/today-snapshots/index.json HTTP 503
-[static-update] Error: source coverage is not complete: error
-    at main (/home/runner/work/daily-song-list/daily-song-list/scripts/static/collect-and-build.js:83:31)
-    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
-STATIC_REPAIR_PASS_FAILED pass=1
-STATIC_REPAIR_RUN_STATUS status=failed at=2026-12-27T07:39:56Z
+[mygit:success] snapshots=1/1 rawItems=558 items=558 errors=0
+[static-update] inspection_eligible=364 cooling=0 unqueued_retry_due=25321 selected=0
+[static-update] snapshot=20261227T073701Z processed=0/0 pending=364 videos=32297 songs=412390
+
+> daily-song-list@1.0.0 static:validate
+> node scripts/static/validate-static.js
+
+STATIC_DATA_OK videos=32297 songs=412390 processed=49459 pending=364
+[static-repair] processed=49459 published=36864 unpublished=12595 retryPool=38778 repairable=38778 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=424 [static-repair] retryDue=38237 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
+STATIC_REPAIR_PASS_END pass=1 dropped=38237
+STATIC_REPAIR_RUN_STATUS status=ok at=2026-12-27T07:56:05Z
