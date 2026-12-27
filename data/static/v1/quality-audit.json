@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-27T10:52:49.008Z",
+  "generatedAt": "2026-12-27T11:26:32.205Z",
   "schemaVersion": 1,
   "policy": "quarantine/dedupe/normalize derived pages only; retain unmodified days/* and state.json",
-  "inputVideos": 37471,
-  "inputOccurrences": 417915,
-  "visibleVideos": 32323,
-  "visibleOccurrences": 412717,
+  "inputVideos": 37474,
+  "inputOccurrences": 417929,
+  "visibleVideos": 32326,
+  "visibleOccurrences": 412731,
   "quarantinedOccurrences": 4140,
   "quarantinedVideos": 3126,
   "deduplicatedOccurrences": 1030,
@@ -13,7 +13,7 @@
   "artistCatalogNormalizedOccurrences": 94,
   "artistCatalogArchivedOccurrences": 28,
   "normalizedArtistOccurrences": 497,
-  "normalizedReleaseMetadataOccurrences": 1887,
+  "normalizedReleaseMetadataOccurrences": 1888,
   "repairedDateCreditOccurrences": 0,
   "repairedStructuredCreditOccurrences": 3067,
   "repairedKnownSourceCreditOccurrences": 153,
@@ -17843,6 +17843,13 @@
   ],
   "normalizedReleaseMetadataExamples": [
     {
+      "videoId": "66BiMKLX290",
+      "title": "SS席] Sold out",
+      "before": "S席] Sold out / [A席] ¥5,500",
+      "after": "[S席] Sold out / [A席] ¥5,500",
+      "raw": "18:15 [SS席] Sold out / [S席] Sold out / [A席] ¥5,500"
+    },
+    {
       "videoId": "GwBi6DHUHXI",
       "title": "Web of Night",
       "before": "T.M.Revolution（2004/07/28）※English Version",
@@ -18184,13 +18191,6 @@
       "before": "ポリスピカデリー(cover 羽月うずな",
       "after": "ポリスピカデリー",
       "raw": "EDBGM  1:50:05  センティメント/ポリスピカデリー(cover 羽月うずな"
-    },
-    {
-      "videoId": "3E9Lw5JEzIs",
-      "title": "そばかす",
-      "before": "JUDY AND MARY / TVアニメ 「るろうに剣心 - 明治剣客浪漫譚 - 」OP1",
-      "after": "JUDY AND MARY",
-      "raw": "07:49:09  そばかす / JUDY AND MARY (1996) / TVアニメ 「るろうに剣心 - 明治剣客浪漫譚 - 」OP1"
     }
   ],
   "repairedDateCreditExamples": [],
