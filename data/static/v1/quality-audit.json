@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-27T18:02:13.662Z",
+  "generatedAt": "2026-12-27T18:08:22.101Z",
   "schemaVersion": 1,
   "policy": "quarantine/dedupe/normalize derived pages only; retain unmodified days/* and state.json",
-  "inputVideos": 37526,
-  "inputOccurrences": 418666,
-  "visibleVideos": 32378,
-  "visibleOccurrences": 413468,
-  "quarantinedOccurrences": 4140,
+  "inputVideos": 37547,
+  "inputOccurrences": 419062,
+  "visibleVideos": 32399,
+  "visibleOccurrences": 413863,
+  "quarantinedOccurrences": 4141,
   "quarantinedVideos": 3126,
   "deduplicatedOccurrences": 1030,
   "artistCatalogArchivedVideos": 3,
-  "artistCatalogNormalizedOccurrences": 94,
+  "artistCatalogNormalizedOccurrences": 95,
   "artistCatalogArchivedOccurrences": 28,
   "normalizedArtistOccurrences": 497,
-  "normalizedReleaseMetadataOccurrences": 1888,
+  "normalizedReleaseMetadataOccurrences": 1890,
   "repairedDateCreditOccurrences": 0,
   "repairedStructuredCreditOccurrences": 3067,
   "repairedKnownSourceCreditOccurrences": 153,
@@ -31,7 +31,7 @@
     "unrelated_talk_show_listing": 159,
     "reused_description_across_unrelated_channels": 887,
     "confirmed_chat_segment_label": 2,
-    "confirmed_stream_start_marker": 62,
+    "confirmed_stream_start_marker": 63,
     "reviewed_non_song_chapter_in_numbered_setlist": 29,
     "outside_official_release_catalog": 28,
     "dated_future_stream_announcement": 7,
@@ -2990,6 +2990,13 @@
       "quarantinedOccurrences": 0,
       "deduplicatedOccurrences": 27,
       "byReason": {}
+    },
+    "2026-12-27": {
+      "quarantinedOccurrences": 1,
+      "deduplicatedOccurrences": 0,
+      "byReason": {
+        "confirmed_stream_start_marker": 1
+      }
     },
     "2024-10-20": {
       "quarantinedOccurrences": 0,
@@ -17550,6 +17557,10 @@
       "quarantinedOccurrences": 0,
       "deduplicatedOccurrences": 2
     },
+    "VJ0w7HaEplQ": {
+      "quarantinedOccurrences": 1,
+      "deduplicatedOccurrences": 0
+    },
     "ewbrnwMJUcQ": {
       "quarantinedOccurrences": 0,
       "deduplicatedOccurrences": 2
@@ -19854,7 +19865,7 @@
   ],
   "artistCatalogGate": {
     "artistCount": 1,
-    "normalizedOccurrences": 94,
+    "normalizedOccurrences": 95,
     "archivedOccurrences": 28,
     "artists": [
       {
