@@ -27,6 +27,7 @@ const {
   nextEligibleMs: retryEligibleMs,
   retryLadderMinutes,
 } = require("./no-song-retry");
+const { readChannelSetlistImports, auditedChannelVideoIds } = require("./channel-setlist-imports");
 const ROOT = path.resolve(__dirname, "../..");
 const DATA_ROOT = path.resolve(process.env.STATIC_DATA_ROOT || path.join(ROOT, "data/static/v1"));
 const NOW = new Date(process.env.STATIC_NOW || Date.now());
@@ -58,6 +59,7 @@ if (require.main === module) {
 
 function main() {
   assertOwnedRoot(DATA_ROOT);
+  const audited = auditedChannelVideoIds(readChannelSetlistImports(DATA_ROOT));
   const statePath = path.join(DATA_ROOT, "state.json");
   const state = readJsonIfExists(statePath) || { processedVideoIds: [], queue: [] };
   if (Number(state.noSongAttemptsSchema || 0) !== NO_SONG_ATTEMPTS_SCHEMA) {
@@ -85,6 +87,7 @@ function main() {
     prioritySet.has(videoId) || isRetryDue(noSongAttempts[videoId], videoId, nowMs, RETRY_LADDER_MINUTES);
   const repairable = retryPool;
   const retryDueVideoIds = retryPool.filter(noSongRetryDue);
+  const auditedRetryDueCount = retryDueVideoIds.filter((id) => audited.has(id)).length;
   const incompleteSet = new Set(metadataIncomplete);
 
   const ledger = {
@@ -137,14 +140,10 @@ function main() {
     const retryDue = retryDueVideoIds
       .filter((videoId) => !prioritySet.has(videoId) && !incompleteSet.has(videoId))
       .sort((left, right) => nextEligibleMs(left) - nextEligibleMs(right));
-    const frontSet = new Set([...priority, ...metadataFirst, ...retryDue]);
-    const seedOrder = [
-      ...priority,
-      ...metadataFirst,
-      ...retryDue,
-      // Only due retries are seeded. Anything still inside its cooldown stays out of the queue
-      // entirely, which keeps state.json small and stops a synchronized retry burst.
-    ];
+    // Match collector reconciliation: validated channel imports own these IDs,
+    // including audited zero-song entries. Preserve the retry ledger and priorities.
+    const frontSet = new Set([...priority, ...metadataFirst, ...retryDue].filter((id) => !audited.has(id)));
+    const seedOrder = frontSet;
     // Priority means "processed in this pass": an id already sitting behind a long queue
     // has to move to the front, otherwise it waits several passes anyway.
     state.queue = [
@@ -192,7 +191,7 @@ function main() {
 
   console.log(
     `[static-repair] processed=${processed.length} published=${published.size} unpublished=${dropped.length} retryPool=${retryPool.length} repairable=${repairable.length} abandoned=0 priority=${priorityIds.length} noSongSchema=${state.noSongAttemptsSchema} unreadable=${unreadable.length} seeded=${seeded} queue=${(state.queue || []).length}`,
-    `[static-repair] retryDue=${retryDueVideoIds.length} retryLadder=${RETRY_LADDER_MINUTES.join(",")}min`,
+    `[static-repair] retryDue=${retryDueVideoIds.length} auditedRetryDue=${auditedRetryDueCount} retryLadder=${RETRY_LADDER_MINUTES.join(",")}min`,
   );
 }
 
