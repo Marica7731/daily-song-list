@@ -1,18 +1,23 @@
-STATIC_REPAIR_PASS_BEGIN pass=1/1 at=2026-12-29T13:51:41Z
-[static-repair] processed=49981 published=37386 unpublished=12595 retryPool=39631 repairable=39631 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=456 [static-repair] retryDue=39294 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
+STATIC_REPAIR_PASS_BEGIN pass=1/1 at=2026-12-29T14:38:33Z
+[static-repair] processed=49989 published=37394 unpublished=12595 retryPool=39644 repairable=39644 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=447 [static-repair] retryDue=39305 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
 
 > daily-song-list@1.0.0 static:update
 > node scripts/static/collect-and-build.js
 
-[mygit:success] snapshots=1/1 rawItems=497 items=497 errors=0
-[static-update] inspection_eligible=405 cooling=0 unqueued_retry_due=26332 selected=1
-[static-update] video=ule4zCttdOc result=no_timestamp_candidates songs=0
-[static-update] snapshot=20261229T134414Z processed=1/1 pending=404 videos=32816 songs=419636
+[mygit:success] snapshots=1/1 rawItems=490 items=490 errors=0
+[static-update] inspection_eligible=402 cooling=0 unqueued_retry_due=26347 selected=5
+[static-update] retry-later video=IquBvMD9jBI: https://www.youtube.com/watch?v=IquBvMD9jBI&hl=ja&persist_hl=1 HTTP 429
+[static-update] retry-later video=0sT0l0f3kH0: https://www.youtube.com/watch?v=0sT0l0f3kH0&hl=ja&persist_hl=1 HTTP 429
+[static-update] retry-later video=UBmIcdHcBI0: https://www.youtube.com/watch?v=UBmIcdHcBI0&hl=ja&persist_hl=1 HTTP 429
+[static-update] retry-later video=4XCw9IFZTTk: YouTube HTTP 429 limit reached (10/10); stopped further inspections
+[static-update] retry-later video=hPefUJ0MiwE: YouTube HTTP 429 limit reached (10/10); stopped further inspections
+[static-update] batch_degraded attempted=5 failed=5; continuing with last successful state
+[static-update] snapshot=20261229T142722Z processed=0/5 pending=402 videos=32824 songs=419762
 
 > daily-song-list@1.0.0 static:validate
 > node scripts/static/validate-static.js
 
-STATIC_DATA_OK videos=32816 songs=419636 processed=49981 pending=404
-[static-repair] processed=49981 published=37386 unpublished=12595 retryPool=39631 repairable=39631 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=464 [static-repair] retryDue=39295 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
-STATIC_REPAIR_PASS_END pass=1 dropped=39295
-STATIC_REPAIR_RUN_STATUS status=ok at=2026-12-29T13:55:38Z
+STATIC_DATA_OK videos=32824 songs=419762 processed=49989 pending=402
+[static-repair] processed=49989 published=37394 unpublished=12595 retryPool=39644 repairable=39644 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=462 [static-repair] retryDue=39329 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
+STATIC_REPAIR_PASS_END pass=1 dropped=39329
+STATIC_REPAIR_RUN_STATUS status=ok at=2026-12-29T15:00:16Z
