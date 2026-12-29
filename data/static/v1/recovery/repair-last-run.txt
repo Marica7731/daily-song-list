@@ -1,23 +1,22 @@
-STATIC_REPAIR_PASS_BEGIN pass=1/1 at=2026-12-29T14:38:33Z
-[static-repair] processed=49989 published=37394 unpublished=12595 retryPool=39644 repairable=39644 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=447 [static-repair] retryDue=39305 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
+STATIC_REPAIR_PASS_BEGIN pass=1/1 at=2026-12-29T15:43:14Z
+[static-repair] processed=49995 published=37400 unpublished=12595 retryPool=39657 repairable=39657 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=459 [static-repair] retryDue=39320 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
 
 > daily-song-list@1.0.0 static:update
 > node scripts/static/collect-and-build.js
 
-[mygit:success] snapshots=1/1 rawItems=490 items=490 errors=0
-[static-update] inspection_eligible=402 cooling=0 unqueued_retry_due=26347 selected=5
-[static-update] retry-later video=IquBvMD9jBI: https://www.youtube.com/watch?v=IquBvMD9jBI&hl=ja&persist_hl=1 HTTP 429
-[static-update] retry-later video=0sT0l0f3kH0: https://www.youtube.com/watch?v=0sT0l0f3kH0&hl=ja&persist_hl=1 HTTP 429
-[static-update] retry-later video=UBmIcdHcBI0: https://www.youtube.com/watch?v=UBmIcdHcBI0&hl=ja&persist_hl=1 HTTP 429
-[static-update] retry-later video=4XCw9IFZTTk: YouTube HTTP 429 limit reached (10/10); stopped further inspections
+[mygit:success] snapshots=1/1 rawItems=514 items=514 errors=0
+[static-update] inspection_eligible=418 cooling=0 unqueued_retry_due=26351 selected=4
+[static-update] retry-later video=KqWYwTSTwWE: https://www.youtube.com/watch?v=KqWYwTSTwWE&hl=ja&persist_hl=1 HTTP 429
+[static-update] retry-later video=qhwOolYXh7o: https://www.youtube.com/watch?v=qhwOolYXh7o&hl=ja&persist_hl=1 HTTP 429
+[static-update] retry-later video=4XCw9IFZTTk: https://www.youtube.com/watch?v=4XCw9IFZTTk&hl=ja&persist_hl=1 HTTP 429
 [static-update] retry-later video=hPefUJ0MiwE: YouTube HTTP 429 limit reached (10/10); stopped further inspections
-[static-update] batch_degraded attempted=5 failed=5; continuing with last successful state
-[static-update] snapshot=20261229T142722Z processed=0/5 pending=402 videos=32824 songs=419762
+[static-update] batch_degraded attempted=4 failed=4; continuing with last successful state
+[static-update] snapshot=20261229T152726Z processed=0/4 pending=418 videos=32830 songs=419892
 
 > daily-song-list@1.0.0 static:validate
 > node scripts/static/validate-static.js
 
-STATIC_DATA_OK videos=32824 songs=419762 processed=49989 pending=402
-[static-repair] processed=49989 published=37394 unpublished=12595 retryPool=39644 repairable=39644 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=462 [static-repair] retryDue=39329 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
-STATIC_REPAIR_PASS_END pass=1 dropped=39329
-STATIC_REPAIR_RUN_STATUS status=ok at=2026-12-29T15:00:16Z
+STATIC_DATA_OK videos=32830 songs=419892 processed=49995 pending=418
+[static-repair] processed=49995 published=37400 unpublished=12595 retryPool=39657 repairable=39657 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=478 [static-repair] retryDue=39351 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
+STATIC_REPAIR_PASS_END pass=1 dropped=39351
+STATIC_REPAIR_RUN_STATUS status=ok at=2026-12-29T16:04:51Z
