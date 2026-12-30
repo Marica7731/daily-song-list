@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "status": "REVIEW_ONLY_NO_AUTO_DELETION",
-  "generatedAt": "2026-12-30T00:49:54.719Z",
-  "scannedVideoCount": 32920,
-  "scannedOccurrenceCount": 421393,
+  "generatedAt": "2026-12-30T01:26:05.354Z",
+  "scannedVideoCount": 32924,
+  "scannedOccurrenceCount": 421425,
   "scannedDays": [
     {
       "date": "2022-10-13",
@@ -1997,14 +1997,19 @@
     },
     {
       "date": "2026-12-29",
-      "occurrences": 2315,
+      "occurrences": 2346,
+      "quarantinedOccurrences": 0
+    },
+    {
+      "date": "2026-12-30",
+      "occurrences": 1,
       "quarantinedOccurrences": 0
     }
   ],
   "byReason": {
     "possible_unparsed_credits": 863,
     "possible_activity_chapter": 338,
-    "possible_date_as_artist": 258,
+    "possible_date_as_artist": 261,
     "possible_release_metadata_as_artist": 231,
     "possible_spoken_section": 31,
     "possible_promotion_as_song": 6
@@ -2496,6 +2501,28 @@
     },
     {
       "reason": "possible_date_as_artist",
+      "title": "〜2027年1月3日",
+      "artist": "日",
+      "raw": "21:00〜2027年1月3日(日)",
+      "sourceHash": "475fb251a4d2978bf0ed21b740fab40b331554d9a5ead78c5d19ddd30ba18ef7",
+      "count": 3,
+      "sample": [
+        {
+          "videoId": "KOzlBd-M7AE",
+          "channelName": "こまといぬ",
+          "publishedAt": "2026-12-24T23:37:24.174Z"
+        },
+        {
+          "videoId": "dl5Y3zeSMHA",
+          "channelName": "こまといぬ / komatoinu Channel",
+          "publishedAt": "2026-12-28T23:28:47.848Z"
+        }
+      ],
+      "videoCount": 3,
+      "channelCount": 1
+    },
+    {
+      "reason": "possible_date_as_artist",
       "title": "~11",
       "artist": "土",
       "raw": "19:00～11/28(土)",
@@ -2885,28 +2912,6 @@
           "videoId": "w7NMIcUcGhg",
           "channelName": "武田玄愛 / Takeda kuroa",
           "publishedAt": "2026-12-28T15:06:26.585Z"
-        }
-      ],
-      "videoCount": 2,
-      "channelCount": 1
-    },
-    {
-      "reason": "possible_date_as_artist",
-      "title": "〜2027年1月3日",
-      "artist": "日",
-      "raw": "21:00〜2027年1月3日(日)",
-      "sourceHash": "475fb251a4d2978bf0ed21b740fab40b331554d9a5ead78c5d19ddd30ba18ef7",
-      "count": 2,
-      "sample": [
-        {
-          "videoId": "KOzlBd-M7AE",
-          "channelName": "こまといぬ",
-          "publishedAt": "2026-12-24T23:37:24.174Z"
-        },
-        {
-          "videoId": "dl5Y3zeSMHA",
-          "channelName": "こまといぬ / komatoinu Channel",
-          "publishedAt": "2026-12-28T23:28:47.848Z"
         }
       ],
       "videoCount": 2,
