@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "status": "REVIEW_ONLY_NO_AUTO_DELETION",
-  "generatedAt": "2026-12-30T04:31:47.191Z",
-  "scannedVideoCount": 32944,
-  "scannedOccurrenceCount": 421702,
+  "generatedAt": "2026-12-30T04:36:33.382Z",
+  "scannedVideoCount": 32952,
+  "scannedOccurrenceCount": 421874,
   "scannedDays": [
     {
       "date": "2022-10-13",
@@ -1997,19 +1997,19 @@
     },
     {
       "date": "2026-12-29",
-      "occurrences": 2581,
+      "occurrences": 2749,
       "quarantinedOccurrences": 0
     },
     {
       "date": "2026-12-30",
-      "occurrences": 43,
+      "occurrences": 47,
       "quarantinedOccurrences": 0
     }
   ],
   "byReason": {
     "possible_unparsed_credits": 863,
     "possible_activity_chapter": 339,
-    "possible_date_as_artist": 261,
+    "possible_date_as_artist": 262,
     "possible_release_metadata_as_artist": 231,
     "possible_spoken_section": 31,
     "possible_promotion_as_song": 6
@@ -2328,6 +2328,28 @@
       "title": "〜2026/11",
       "artist": "日",
       "raw": "20:00〜2026/11/8(日)",
+      "sourceHash": "fc95988ac30d5eb4ee7d9d8d1662ffb7b53f9be2655411980630d1286260b9e9",
+      "count": 5,
+      "sample": [
+        {
+          "videoId": "P0RpSumJDlk",
+          "channelName": "兎姫乃もも",
+          "publishedAt": "2026-12-03T11:11:22.713Z"
+        },
+        {
+          "videoId": "FGcxIwBhUoM",
+          "channelName": "兎姫乃もも",
+          "publishedAt": "2026-12-07T11:30:44.082Z"
+        }
+      ],
+      "videoCount": 5,
+      "channelCount": 1
+    },
+    {
+      "reason": "possible_date_as_artist",
+      "title": "〜2026/11",
+      "artist": "日",
+      "raw": "20:00〜2026/11/8(日)",
       "sourceHash": "af7c7cf6b7c15832801203cd3bf2a547b8b2442a0bd45a538228f7ca71e0b9c9",
       "count": 4,
       "sample": [
@@ -2340,28 +2362,6 @@
           "videoId": "I2-83S5v6T4",
           "channelName": "兎姫乃もも",
           "publishedAt": "2026-11-14T14:42:02.620Z"
-        }
-      ],
-      "videoCount": 4,
-      "channelCount": 1
-    },
-    {
-      "reason": "possible_date_as_artist",
-      "title": "〜2026/11",
-      "artist": "日",
-      "raw": "20:00〜2026/11/8(日)",
-      "sourceHash": "fc95988ac30d5eb4ee7d9d8d1662ffb7b53f9be2655411980630d1286260b9e9",
-      "count": 4,
-      "sample": [
-        {
-          "videoId": "P0RpSumJDlk",
-          "channelName": "兎姫乃もも",
-          "publishedAt": "2026-12-03T11:11:22.713Z"
-        },
-        {
-          "videoId": "FGcxIwBhUoM",
-          "channelName": "兎姫乃もも",
-          "publishedAt": "2026-12-07T11:30:44.082Z"
         }
       ],
       "videoCount": 4,
@@ -11657,6 +11657,55 @@
           "title": "初恋日記",
           "artist": "香椎モイミ",
           "raw": "00:21:44 02. 初恋日記 / 香椎モイミ"
+        }
+      ]
+    },
+    {
+      "videoId": "QKZyRuA-k50",
+      "channelName": "ちゆうさ - Chiyu ch.-",
+      "publishedAt": "2026-12-29T11:14:47.226Z",
+      "sourceHash": "f34b8e13367bf1c5df9f9a5f62734b40bcbc7af2a9fc913db5f6dee94c4cd185",
+      "total": 85,
+      "explicitNumberedSongs": 80,
+      "knownArtistRows": 80,
+      "unknownNonNumberedRows": 5,
+      "unknownExamples": [
+        {
+          "title": "おかえりなさい",
+          "raw": "~01:39:42 おかえりなさい"
+        },
+        {
+          "title": "おかえりなさい",
+          "raw": "~03:46:22 おかえりなさい"
+        },
+        {
+          "title": "2000人おめでとう",
+          "raw": "🎉 03:57:04 2000人おめでとう"
+        },
+        {
+          "title": "おかえりなさい",
+          "raw": "~05:17:24 おかえりなさい"
+        },
+        {
+          "title": "またあした~( * ̇꒳ ̇*)ノシ",
+          "raw": "⏹ 06:23:01 またあした~( * ̇꒳ ̇*)ノシ"
+        }
+      ],
+      "numberedExamples": [
+        {
+          "title": "キャラバン",
+          "artist": "syudou",
+          "raw": "00:09:27 01. キャラバン / syudou"
+        },
+        {
+          "title": "キャラバン",
+          "artist": "syudou",
+          "raw": "00:12:58 01. キャラバン / syudou"
+        },
+        {
+          "title": "EYE",
+          "artist": "Kanaria",
+          "raw": "00:19:22 02. EYE / Kanaria"
         }
       ]
     },
