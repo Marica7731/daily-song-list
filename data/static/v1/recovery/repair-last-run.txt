@@ -1,23 +1,17 @@
-STATIC_REPAIR_PASS_BEGIN pass=1/1 at=2026-12-30T21:29:54Z
-[static-repair] processed=50289 published=37694 unpublished=12595 retryPool=40147 repairable=40147 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=447 [static-repair] retryDue=39644 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
+STATIC_REPAIR_PASS_BEGIN pass=1/1 at=2026-12-30T22:32:19Z
+[static-repair] processed=50295 published=37700 unpublished=12595 retryPool=40160 repairable=40160 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=491 [static-repair] retryDue=39689 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
 
 > daily-song-list@1.0.0 static:update
 > node scripts/static/collect-and-build.js
 
-[mygit:success] snapshots=1/1 rawItems=563 items=563 errors=0
-[static-update] inspection_eligible=403 cooling=0 unqueued_retry_due=26696 selected=5
-[static-update] retry-later video=IDWvkC5yetg: https://www.youtube.com/watch?v=IDWvkC5yetg&hl=ja&persist_hl=1 HTTP 429
-[static-update] retry-later video=HAqOMW6M4qM: https://www.youtube.com/watch?v=HAqOMW6M4qM&hl=ja&persist_hl=1 HTTP 429
-[static-update] retry-later video=dmt2B3fLmJ0: https://www.youtube.com/watch?v=dmt2B3fLmJ0&hl=ja&persist_hl=1 HTTP 429
-[static-update] retry-later video=49Jn9dv1qog: YouTube HTTP 429 limit reached (10/10); stopped further inspections
-[static-update] retry-later video=LSaO6kjEIvA: YouTube HTTP 429 limit reached (10/10); stopped further inspections
-[static-update] batch_degraded attempted=5 failed=5; continuing with last successful state
-[static-update] snapshot=20261230T212238Z processed=0/5 pending=403 videos=33123 songs=424620
+[mygit:success] snapshots=1/1 rawItems=550 items=550 errors=0
+[static-update] inspection_eligible=442 cooling=0 unqueued_retry_due=26717 selected=0
+[static-update] snapshot=20261230T222252Z processed=0/0 pending=442 videos=33129 songs=424683
 
 > daily-song-list@1.0.0 static:validate
 > node scripts/static/validate-static.js
 
-STATIC_DATA_OK videos=33123 songs=424620 processed=50289 pending=403
-[static-repair] processed=50289 published=37694 unpublished=12595 retryPool=40147 repairable=40147 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=463 [static-repair] retryDue=39688 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
-STATIC_REPAIR_PASS_END pass=1 dropped=39688
-STATIC_REPAIR_RUN_STATUS status=ok at=2026-12-30T21:51:40Z
+STATIC_DATA_OK videos=33129 songs=424683 processed=50295 pending=442
+[static-repair] processed=50295 published=37700 unpublished=12595 retryPool=40160 repairable=40160 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=502 [static-repair] retryDue=39695 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
+STATIC_REPAIR_PASS_END pass=1 dropped=39695
+STATIC_REPAIR_RUN_STATUS status=ok at=2026-12-30T22:37:05Z
