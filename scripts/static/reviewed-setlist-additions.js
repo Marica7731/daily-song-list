@@ -40,11 +40,36 @@ function applyReviewedSetlistAdditions(videos, records, { project = (_, rows) =>
     if (!record || !YOUTUBE_CHANNEL_ID.test(record.channelId || "") || video.channelId !== record.channelId ||
         !existing.length || !SHA256.test(record.expectedSongsHash || "") ||
         record.expectedSongsHash !== identity(existing) || !Array.isArray(record.additions) ||
-        !record.additions.length || record.additions.length > 100) {
+        record.additions.length > 100 || (!record.additions.length && !record.retimes?.length)) {
       warn("Skipped reviewed setlist additions for " + video.videoId + ": base or scope changed");
       return video;
     }
-    const secs = new Set(existing.map(s => s.seconds));
+    // Archived source rows are immutable. A reviewed clock change is scoped to
+    // the exact baseline and occurrence, and applied together with any additions.
+    const retimes = record.retimes ?? [];
+    const byOccurrence = new Map();
+    if (!Array.isArray(retimes) || retimes.length > 100) return video;
+    for (const row of retimes) {
+      const original = existing.find(song => song.occurrenceId === row?.occurrenceId);
+      if (!original || byOccurrence.has(row.occurrenceId) || row.from !== original.seconds ||
+          !Number.isInteger(row.seconds) || row.seconds < 0 || row.seconds >= row.from ||
+          (row.title !== undefined && (typeof row.title !== "string" || !row.title.trim() || row.title.length > 256)) ||
+          (row.artist !== undefined && (typeof row.artist !== "string" || !row.artist.trim() || row.artist.length > 256))) {
+        warn("Skipped conflicting reviewed retimes for " + video.videoId);
+        return video;
+      }
+      byOccurrence.set(row.occurrenceId, row);
+    }
+    const corrected = existing.map(song => {
+      const row = byOccurrence.get(song.occurrenceId);
+      return row ? { ...song, seconds: row.seconds, time: formatTime(row.seconds),
+        title: row.title ?? song.title, artist: row.artist ?? song.artist } : song;
+    });
+    const secs = new Set(corrected.map(s => s.seconds));
+    if (retimes.length && secs.size !== corrected.length) {
+      warn("Skipped colliding reviewed retimes for " + video.videoId);
+      return video;
+    }
     const ids = new Set(existing.map(s => s.occurrenceId));
     const output = [];
     for (const row of record.additions) {
@@ -69,7 +94,7 @@ function applyReviewedSetlistAdditions(videos, records, { project = (_, rows) =>
       warn("Skipped reviewed setlist additions for " + video.videoId + ": curation changed reviewed rows");
       return video;
     }
-    return { ...video, songs: [...existing, ...projected].sort((a,b) => a.seconds - b.seconds) };
+    return { ...video, songs: [...corrected, ...projected].sort((a,b) => a.seconds - b.seconds) };
   });
 }
 
