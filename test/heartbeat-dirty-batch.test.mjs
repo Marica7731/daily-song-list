@@ -363,8 +363,14 @@ test("heartbeat workflow and check-code gate expose the bounded publication cont
   assert.match(workflow, /timeout-minutes: 35/u);
   assert.match(workflow, /Require a green Check code gate/u);
   assert.doesNotMatch(workflow, /Wait for the shared data publishers|HEARTBEAT_PUBLISHERS_BUSY/u);
-  assert.match(workflow, /group: daily-song-list-dirty-heartbeat/u);
-  assert.match(workflow, /cancel-in-progress: true/u, "duplicate deliveries must collapse to the newest heartbeat run");
+  assert.match(workflow, /concurrency:\s*\n  group: daily-song-list-static-update\s*\n  cancel-in-progress: false/u, "heartbeat must serialize with the other static data writers without cancelling a running writer");
+  assert.doesNotMatch(workflow, /group: daily-song-list-dirty-heartbeat/u);
+  assert.match(workflow, /node scripts\/static\/publish-exact-parent\.js capture/u);
+  assert.match(workflow, /STATIC_PARENT_TRIGGER_DRIFT/u, "a push trigger must not use a newer parent");
+  assert.ok(
+    workflow.indexOf("node scripts/static/publish-exact-parent.js capture") < workflow.indexOf("npm run static:rebuild"),
+    "the exact parent must be captured before computing the derived state",
+  );
   assert.match(workflow, /check-code\.yml/u);
   assert.match(workflow, /static:validate/u);
   assert.match(workflow, /export-static-dirty-review\.js/u);
@@ -384,11 +390,18 @@ test("heartbeat workflow and check-code gate expose the bounded publication cont
   assert.match(workflow, /git restore --worktree -- data\/static\/v1/u);
   assert.match(workflow, /git add -- config\/curation-overrides\.json data\/review\/heartbeat-state\.json data\/review\/heartbeat-summary\.json/u);
   assert.doesNotMatch(workflow, /git add -A --[^\n]*data\/static\/v1/u);
-  assert.match(workflow, /HEARTBEAT_STAGED_RAW_HISTORY/u);
-  assert.match(workflow, /GIT_INDEX_FILE="\$index_file" git read-tree "\$base"/u);
-  assert.match(workflow, /git update-index --add --cacheinfo/u);
-  assert.match(workflow, /git commit-tree "\$tree" -p "\$base"/u);
-  assert.match(workflow, /git push origin "\$commit:main"/u);
+  assert.match(workflow, /git diff --cached --name-only --no-renames -z/u);
+  assert.match(workflow, /config\/curation-overrides\.json\|data\/review\/heartbeat-state\.json\|data\/review\/heartbeat-summary\.json\) ;;/u);
+  assert.match(workflow, /HEARTBEAT_STAGED_UNEXPECTED_PATH/u, "reject every staged path outside the exact three selectors and review records");
+  assert.match(workflow, /node scripts\/static\/publish-exact-parent\.js assert-noop heartbeat/u);
+  assert.match(workflow, /git commit -m "data: heartbeat dirty batch"/u);
+  assert.match(workflow, /node scripts\/static\/publish-exact-parent\.js publish-committed heartbeat/u);
+  assert.ok(
+    workflow.indexOf('git commit -m "data: heartbeat dirty batch"') < workflow.indexOf("node scripts/static/publish-exact-parent.js publish-committed heartbeat"),
+    "the computed direct child must be committed before exact-parent publication",
+  );
+  assert.doesNotMatch(workflow, /GIT_INDEX_FILE|git read-tree|git update-index --add --cacheinfo|git commit-tree|git push origin/u, "never transplant the computed selectors onto a newer parent or bypass the shared publisher");
+  assert.match(workflow, /if: steps\.commit\.outputs\.updated == 'true'/u, "Pages dispatch requires an actual successful publication");
   assert.match(workflow, /data_commit="\$DATA_COMMIT"/u);
   assert.match(workflow, /EXPECTED_GENERATED_AT: \$\{\{ steps\.batch\.outputs\.expected_generated_at \}\}/u);
   assert.match(workflow, /EXPECTED_META_SHA: \$\{\{ steps\.batch\.outputs\.expected_meta_sha \}\}/u);
@@ -423,6 +436,7 @@ test("heartbeat workflow and check-code gate expose the bounded publication cont
   assert.match(checkCode, /export-static-dirty-review\.js/u);
   assert.match(checkCode, /rebuild-only\.js/u);
   assert.match(checkCode, /heartbeat-dirty-batch\.test\.mjs/u);
+  assert.match(checkCode, /static-exact-parent-publication\.test\.js/u);
   assert.match(checkCode, /dirty-heartbeat\.trigger/u);
 });
 

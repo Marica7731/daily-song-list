@@ -8,7 +8,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: import-main-no-history
+  group: daily-song-list-static-update
   cancel-in-progress: false
 
 jobs:
@@ -19,7 +19,18 @@ jobs:
       - name: Checkout destination
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 1
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Capture exact original parent before computation
+        run: |
+          set -Eeuo pipefail
+          node scripts/static/publish-exact-parent.js capture
 
       - name: Remove source gitlink and Pages CNAME
         run: |
@@ -38,6 +49,9 @@ jobs:
           git sparse-checkout set .heartbeat .github artifacts assets config data/static data/external deploy docs scripts server test tests
           test -f index.html
           test -f data/static/v1/meta.json
+          source_head="$(git rev-parse HEAD)"
+          [[ "$source_head" =~ ^[0-9a-f]{40}$ ]] || exit 75
+          printf 'STATIC_IMPORT_SOURCE_HEAD=%s\nSTATIC_IMPORT_SOURCE_ROOT=%s\n' "$source_head" /tmp/source >> "$GITHUB_ENV"
 
       - name: Keep only website maintenance workflows
         run: |
@@ -50,6 +64,11 @@ jobs:
           test -f .github/dirty-heartbeat.trigger
           find .github -mindepth 1 -maxdepth 1 ! -name workflows ! -name dirty-heartbeat.trigger -exec rm -rf -- {} +
           echo "WORKFLOWS=$(find .github/workflows -maxdepth 1 -type f | wc -l)"
+
+      - name: Verify archive import cannot replace protected parent safety or reviewed sources
+        run: |
+          set -Eeuo pipefail
+          node scripts/static/verify-import-main-safety.js "$STATIC_COVERAGE_PARENT_HEAD" "$STATIC_IMPORT_SOURCE_HEAD" "$STATIC_IMPORT_SOURCE_ROOT"
 
       - name: Merge source into destination
         run: |
@@ -70,8 +89,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
+            node scripts/static/publish-exact-parent.js assert-noop
             echo "No changes"
           else
             git commit -m "Import website maintenance workflows"
-            git push
+            node scripts/static/publish-exact-parent.js publish-committed import-main
           fi

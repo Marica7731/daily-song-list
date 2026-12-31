@@ -393,14 +393,12 @@ test("static update workflow is GitHub-hosted, resumable, and commits only stati
   assert.match(workflow, /cancel-in-progress: false/);
   assert.match(workflow, /npm run static:update/);
   assert.match(workflow, /npm run static:validate/);
-  assert.match(workflow, /git add -A -- data\/static\/v1/);
-  assert.match(workflow, /git fetch --deepen=10 origin main/);
   assert.match(workflow, /ref: main/);
-  assert.match(workflow, /STATIC_UPDATE_ALREADY_PUBLISHED/);
-  assert.match(workflow, /STATIC_UPDATE_REBASE_RETRY attempt=/);
-  assert.match(workflow, /git rebase origin\/main/);
-  assert.match(workflow, /STATIC_UPDATE_REBASE_UNEXPECTED_PATH/);
-  assert.match(workflow, /\[\[ "\$path" == data\/static\/v1\/\* \]\]/);
+  assert.match(workflow, /node scripts\/static\/publish-exact-parent\.js capture/);
+  assert.match(workflow, /run_coverage_stage collector-staged .*npm run static:update/);
+  assert.match(workflow, /run_coverage_stage collector-final env STATIC_COVERAGE_FINALIZE_ONLY=1/);
+  assert.match(workflow, /node scripts\/static\/publish-exact-parent\.js promote update/);
+  assert.doesNotMatch(workflow, /\bgit rebase\b|\bgit push\b/u, "staged update must not rebase or bypass exact-parent promotion");
   assert.match(workflow, /STATIC_UPDATE_PAGES_DISPATCHED attempt=\$dispatch_attempt/);
   assert.match(workflow, /STATIC_UPDATE_PAGES_DISPATCH_RETRY attempt=\$dispatch_attempt/);
   assert.match(workflow, /STATIC_UPDATE_PAGES_DISPATCH_EXHAUSTED attempts=\$dispatch_attempt/);
@@ -530,7 +528,7 @@ test("truncated immutable discovery is rejected before partial videos are ingest
   assert.deepEqual(state.processedVideoIds, ["existing-video"]);
 });
 
-test("truncated immutable discovery purges prior partial writes and requeues only their videos", () => {
+test("truncated immutable discovery with prior partial writes holds before destructive purge without receipt", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "dsl-incomplete-source-"));
   const dataRoot = path.join(root, "data/static/v1");
   const daysRoot = path.join(dataRoot, "days");
@@ -561,27 +559,29 @@ test("truncated immutable discovery purges prior partial writes and requeues onl
   const coverage = snapshotCoverage({ groups: { today: { sources: [{
     keyword: "歌枠", itemCount: 500, limit: 500, reachedBottom: false, truncatedByLimit: true,
   }] } } });
-  const outcome = rejectIncompleteSource(
+  const before = structuredClone(state);
+  const single = path.join(daysRoot, "2026-08-23.json");
+  const split = path.join(partRoot, "part-0001.json");
+  const originalSingle = fs.readFileSync(single);
+  const originalSplit = fs.readFileSync(split);
+  const progress = { attempts: 3, noProgressAttempts: 0, processedEligibleVideos: 595 };
+  const progressBefore = structuredClone(progress);
+  assert.throws(() => rejectIncompleteSource(
     state,
     "2026-08-23",
-    { attempts: 3, noProgressAttempts: 0, processedEligibleVideos: 595 },
+    progress,
     { snapshotId: "snapshot-0823", capturedAt: "2026-08-23T15:50:46.174Z", videoCount: 611 },
     "data/today-snapshots/snapshot-0823.json",
     { sha256: "fixture-sha" },
     coverage,
     new Date("2026-09-01T07:00:00Z"),
     dataRoot,
-  );
-
-  assert.equal(outcome.purgedVideos, 2);
-  assert.equal(outcome.purgedOccurrences, 3);
-  assert.equal(outcome.purgedFiles, 2);
-  assert.equal(outcome.requeuedVideos, 2);
-  assert.deepEqual(state.processedVideoIds, ["complete001", "metadata-only"]);
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(daysRoot, "2026-08-23.json"))).videos, [completeVideo]);
-  assert.equal(fs.existsSync(partRoot), false);
-  assert.equal(state.recoveryDates["2026-08-23"].processingStatus, "SKIPPED_INCOMPLETE_SOURCE");
-  assert.equal(state.recoveryDates["2026-08-23"].purgedVideos, 2);
+  ), /STATIC_RECOVERY_INCOMPLETE_SOURCE_PURGE_REQUIRES_IMMUTABLE_REMOVAL_RECEIPT.*videos=2 occurrences=3 files=2/u);
+  assert.deepEqual(state, before);
+  assert.deepEqual(progress, progressBefore);
+  assert.deepEqual(fs.readFileSync(single), originalSingle);
+  assert.deepEqual(fs.readFileSync(split), originalSplit);
+  assert.equal(fs.existsSync(partRoot), true);
   fs.rmSync(root, { recursive: true, force: true });
 });
 
@@ -609,10 +609,9 @@ test("history recovery workflow is GitHub-hosted, bounded, resumable, and static
   assert.match(workflow, /date -u -d "\$current \+ 1 day" \+%F/);
   assert.match(workflow, /DAILY_SONG_REQUEST_DELAY_MS: "2500"/);
   assert.match(workflow, /DAILY_SONG_429_COOLDOWN_MS: "60000"/);
-  assert.match(workflow, /git add -A -- data\/static\/v1/);
-  assert.match(workflow, /git fetch --depth=2 origin main/);
-  assert.match(workflow, /git rebase origin\/main/);
-  assert.match(workflow, /STATIC_RECOVERY_REBASE_UNEXPECTED_PATH/);
+  assert.match(workflow, /node scripts\/static\/publish-exact-parent\.js capture/);
+  assert.match(workflow, /node scripts\/static\/publish-exact-parent\.js promote recover/);
+  assert.doesNotMatch(workflow, /\bgit rebase\b|\bgit push\b/u, "staged recovery must use the exact-parent promotion gate");
   assert.doesNotMatch(workflow, /self-hosted|PostgreSQL|WDC|ssh /i);
 });
 
@@ -1204,7 +1203,7 @@ test("dropped-video repair workflow is GitHub-hosted, bounded, resumable, and st
   assert.match(workflow, /sleep 300/);
   assert.match(workflow, /\n        if: always\(\)\n/);
   assert.match(workflow, /STATIC_REPAIR_MODE: "1"/);
-  // A failing pass must stay diagnosable from main: the transcript is committed with the data.
+  // Failed passes retain the transcript as an artifact, never by committing partial state.
   assert.match(workflow, /repair-last-run\.txt/);
   assert.match(workflow, /run_passes > "\$log_file" 2>&1/);
   assert.match(workflow, /cat "\$log_file"/);
@@ -1213,14 +1212,16 @@ test("dropped-video repair workflow is GitHub-hosted, bounded, resumable, and st
   assert.match(workflow, /node scripts\/static\/repair-dropped\.js/);
   assert.match(workflow, /npm run static:update/);
   assert.match(workflow, /npm run static:validate/);
-  assert.match(workflow, /git add -A -- data\/static\/v1/);
-  assert.match(workflow, /git rebase origin\/main/);
-  assert.match(workflow, /STATIC_REPAIR_REBASE_DERIVED_RESOLVED/);
-  assert.match(workflow, /STATIC_REPAIR_REBASE_UNSAFE_CONFLICT/);
-  assert.match(workflow, /git checkout --ours -- "\$path"/);
-  assert.match(workflow, /node scripts\/static\/rebuild-only\.js/);
-  assert.match(workflow, /git commit --amend --no-edit/);
-  assert.match(workflow, /STATIC_REPAIR_REBASE_UNEXPECTED_PATH/);
+  assert.match(workflow, /node scripts\/static\/publish-exact-parent\.js capture/);
+  assert.match(workflow, /run_coverage_stage repair-advisory .*node scripts\/static\/repair-dropped\.js/);
+  assert.match(workflow, /run_coverage_stage collector-staged .*npm run static:update/);
+  assert.match(workflow, /run_coverage_stage collector-final env STATIC_COVERAGE_FINALIZE_ONLY=1/);
+  assert.match(workflow, /run_coverage_diagnostic node scripts\/static\/repair-dropped\.js/);
+  assert.match(workflow, /STATIC_REPAIR_STAGE_HOLD_NO_PROMOTION/);
+  assert.match(workflow, /id: commit\n\s+if: success\(\)/u);
+  assert.match(workflow, /node scripts\/static\/publish-exact-parent\.js promote repair/);
+  assert.match(workflow, /Preserve repair transcript without publishing partial state\n\s+if: always\(\)\n\s+uses: actions\/upload-artifact@v4/u);
+  assert.doesNotMatch(workflow, /\bgit rebase\b|\bgit push\b|\bgit checkout --ours\b|\bgit commit --amend\b/u, "repair must not transplant or publish partial state");
   assert.match(workflow, /gh workflow run deploy-pages\.yml --ref main/);
   assert.match(workflow, /gh workflow run static-repair-dropped\.yml --ref main/);
   assert.match(workflow, /pending_static="\$\(gh run list/u);
@@ -1456,7 +1457,7 @@ test("channel discovery resumes its checkpoint before another bounded inspection
   assert.doesNotMatch(workflow, /git add -- "data\/static\/v1\/days/u);
 });
 
-test("verified channel setlist imports enter generated shards and clear audited candidates", () => {
+test("verified channel setlist imports retire only visible positives, keep audited empty retry", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "static-channel-setlist-import-"));
   try {
     const dataRoot = path.join(root, "data/static/v1");
@@ -1512,18 +1513,18 @@ test("verified channel setlist imports enter generated shards and clear audited 
     fs.writeFileSync(oldPath, oldBytes);
 
     const state = initialState(now);
-    state.processedVideoIds = ["DDDDDDDDDDD"];
-    state.queue = [
-      { videoId: "AAAAAAAAAAA" },
-      { videoId: "BBBBBBBBBBB" },
-      { videoId: "CCCCCCCCCCC" },
-    ];
-    state.noSongAttempts = { AAAAAAAAAAA: 1, BBBBBBBBBBB: 2 };
-    const imports = reconcileChannelSetlistImports(state, dataRoot);
+    state.processedVideoIds = ["BBBBBBBBBBB", "DDDDDDDDDDD"];
+    state.queue = [{ videoId: "AAAAAAAAAAA" }, { videoId: "BBBBBBBBBBB" }, { videoId: "CCCCCCCCCCC" }];
+    const oldRetry = { attempts: 2, firstSeenAt: "2026-10-04T12:00:00.000Z", lastAttemptAt: "2026-10-05T12:00:00.000Z", lastResult: "no_usable_song_source" };
+    state.noSongAttempts = { AAAAAAAAAAA: { attempts: 1 }, BBBBBBBBBBB: { ...oldRetry } };
+    const imports = reconcileChannelSetlistImports(state, dataRoot, now);
     assert.equal(imports.length, 1);
-    assert.deepEqual(state.queue.map((item) => item.videoId), ["CCCCCCCCCCC"]);
-    assert.deepEqual(state.processedVideoIds, ["AAAAAAAAAAA", "BBBBBBBBBBB", "DDDDDDDDDDD"]);
-    assert.deepEqual(state.noSongAttempts, {});
+    assert.deepEqual(state.queue.map((item) => item.videoId), ["BBBBBBBBBBB", "CCCCCCCCCCC"]);
+    assert.deepEqual(state.processedVideoIds, ["AAAAAAAAAAA", "DDDDDDDDDDD"]);
+    assert.deepEqual(state.noSongAttempts, { BBBBBBBBBBB: oldRetry });
+    const frozen = structuredClone(state);
+    reconcileChannelSetlistImports(state, dataRoot, now);
+    assert.deepEqual(state, frozen);
     assert.equal(state.channelSetlistImports[0].candidateCount, 2);
 
     const meta = buildStaticSite(dataRoot, state, now, { channelSetlistImports: imports, pageSize: 50, maxShardBytes: 4000000 });

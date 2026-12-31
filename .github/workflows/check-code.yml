@@ -8,6 +8,8 @@ on:
       - ".github/workflows/check-code.yml"
       - ".github/workflows/discover-vtuber-streams.yml"
       - ".github/workflows/static-update.yml"
+      - ".github/workflows/import-static.yml"
+      - ".github/workflows/import-main-no-history.yml"
       - ".github/workflows/heartbeat-dirty-data.yml"
       - ".github/workflows/static-recover-history.yml"
       - ".github/workflows/static-repair-dropped.yml"
@@ -24,6 +26,13 @@ on:
       - "assets/ranking-utils.js"
       - "config/**"
       - "test/static-github-pipeline.test.mjs"
+      - "test/static-import-coverage-reconciliation.test.js"
+      - "test/static-coverage-parent-manifest.test.js"
+      - "test/static-coverage-entrypoints.test.js"
+      - "test/static-recovery-preservation.test.js"
+      - "test/static-exact-parent-publication.test.js"
+      - "test/static-coverage-stage-runner.test.sh"
+      - "test/verify-import-main-safety.test.js"
       - "test/artist-catalog.test.mjs"
       - "test/yorushika-catalog.test.mjs"
       - "test/heartbeat-dirty-batch.test.mjs"
@@ -40,6 +49,8 @@ on:
       - ".github/workflows/check-code.yml"
       - ".github/workflows/discover-vtuber-streams.yml"
       - ".github/workflows/static-update.yml"
+      - ".github/workflows/import-static.yml"
+      - ".github/workflows/import-main-no-history.yml"
       - ".github/workflows/heartbeat-dirty-data.yml"
       - ".github/workflows/static-recover-history.yml"
       - ".github/workflows/static-repair-dropped.yml"
@@ -56,6 +67,13 @@ on:
       - "assets/ranking-utils.js"
       - "config/**"
       - "test/static-github-pipeline.test.mjs"
+      - "test/static-import-coverage-reconciliation.test.js"
+      - "test/static-coverage-parent-manifest.test.js"
+      - "test/static-coverage-entrypoints.test.js"
+      - "test/static-recovery-preservation.test.js"
+      - "test/static-exact-parent-publication.test.js"
+      - "test/static-coverage-stage-runner.test.sh"
+      - "test/verify-import-main-safety.test.js"
       - "test/artist-catalog.test.mjs"
       - "test/yorushika-catalog.test.mjs"
       - "test/heartbeat-dirty-batch.test.mjs"
@@ -90,6 +108,8 @@ jobs:
             /.github/workflows/check-code.yml
             /.github/workflows/discover-vtuber-streams.yml
             /.github/workflows/static-update.yml
+            /.github/workflows/import-static.yml
+            /.github/workflows/import-main-no-history.yml
             /.github/workflows/heartbeat-dirty-data.yml
             /.github/dirty-heartbeat.trigger
             /.github/workflows/static-recover-history.yml
@@ -102,6 +122,14 @@ jobs:
             /assets/**
             /config/**
             /test/static-github-pipeline.test.mjs
+            /test/static-import-coverage-reconciliation.test.js
+            /test/static-coverage-parent-manifest.test.js
+            /test/static-coverage-entrypoints.test.js
+            /test/static-recovery-preservation.test.js
+            /test/static-exact-parent-publication.test.js
+            /test/static-coverage-stage-runner.test.sh
+            /test/verify-import-main-safety.test.js
+            /test/artist-catalog.test.mjs
             /test/archive-coverage.test.mjs
             /test/yorushika-catalog.test.mjs
             /test/heartbeat-dirty-batch.test.mjs
@@ -120,6 +148,15 @@ jobs:
         run: |
           set -Eeuo pipefail
           node --check scripts/static/collect-and-build.js
+          node --check scripts/static/import-coverage-reconciliation.js
+          node --check scripts/static/coverage-parent-manifest.js
+          node --check scripts/static/publish-exact-parent.js
+          node --check scripts/static/verify-import-main-safety.js
+          bash -n scripts/static/coverage-stage-runner.sh
+          bash -n scripts/static/coverage-writer-queue.sh
+          node --test test/static-import-coverage-reconciliation.test.js test/static-coverage-parent-manifest.test.js test/static-coverage-entrypoints.test.js test/static-recovery-preservation.test.js test/verify-import-main-safety.test.js
+          DSL_SYNTHETIC_MANIFEST_MODULE="$PWD/scripts/static/coverage-parent-manifest.js" node --test test/static-exact-parent-publication.test.js
+          bash test/static-coverage-stage-runner.test.sh
           node --check scripts/song-utils.js
           node --check scripts/static/yorushika-catalog.js
           node --check scripts/static/quality-guard.js

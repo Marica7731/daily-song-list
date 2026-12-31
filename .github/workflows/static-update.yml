@@ -106,6 +106,14 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Capture exact immutable writer parent
+        run: |
+          set -Eeuo pipefail
+          node scripts/static/publish-exact-parent.js capture
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]] || { echo "STATIC_PUSH_TRIGGER_PARENT_DRIFT" >&2; exit 75; }
+          fi
+
       - name: Resolve bounded drain size
         id: drain
         env:
@@ -204,7 +212,16 @@ jobs:
         # 120 videos x 2 retries x 12s plus six 180s 429 cooldowns can exhaust the collection
         # envelope; a killed update writes nothing, so bounding it keeps commit/validate/dispatch
         # steps reachable even on a throttled day.
-        run: timeout --signal=TERM --kill-after=30s 1800 npm run static:update
+        run: |
+          set -Eeuo pipefail
+          source scripts/static/coverage-stage-runner.sh
+          run_coverage_stage collector-staged timeout --signal=TERM --kill-after=30s 1800 npm run static:update
+
+      - name: Final immutable global coverage projection (local only)
+        run: |
+          set -Eeuo pipefail
+          source scripts/static/coverage-stage-runner.sh
+          run_coverage_stage collector-final env STATIC_COVERAGE_FINALIZE_ONLY=1 timeout --signal=TERM --kill-after=30s 1800 npm run static:update
 
       - name: Validate resumability and shard limits
         run: npm run static:validate
@@ -213,56 +230,7 @@ jobs:
         id: commit
         run: |
           set -Eeuo pipefail
-          mapfile -t changed < <(git status --short --untracked-files=all | awk '{print $2}')
-          for path in "${changed[@]}"; do
-            [[ "$path" == data/static/v1/* ]] || {
-              echo "STATIC_UPDATE_UNEXPECTED_PATH path=$path" >&2
-              exit 71
-            }
-          done
-          if [[ ${#changed[@]} -eq 0 ]]; then
-            echo "updated=false" >> "$GITHUB_OUTPUT"
-            echo "STATIC_UPDATE_NO_CHANGES"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- data/static/v1
-          git commit -m "data: update static song shards"
-          for publish_attempt in 1 2 3; do
-            if ! git fetch --deepen=10 origin main || ! git rebase origin/main; then
-              git rebase --abort >/dev/null 2>&1 || true
-              echo "STATIC_UPDATE_REBASE_RETRY attempt=$publish_attempt" >&2
-              if [[ $publish_attempt -eq 3 ]]; then
-                echo "STATIC_UPDATE_REBASE_EXHAUSTED" >&2
-                exit 75
-              fi
-              sleep 2
-              continue
-            fi
-            mapfile -t committed < <(git diff --name-only origin/main HEAD)
-            for path in "${committed[@]}"; do
-              [[ "$path" == data/static/v1/* ]] || {
-                echo "STATIC_UPDATE_REBASE_UNEXPECTED_PATH path=$path" >&2
-                exit 73
-              }
-            done
-            if [[ ${#committed[@]} -eq 0 ]]; then
-              echo "updated=false" >> "$GITHUB_OUTPUT"
-              echo "STATIC_UPDATE_ALREADY_PUBLISHED commit=$(git rev-parse HEAD)"
-              break
-            fi
-            if git push origin HEAD:main; then
-              echo "updated=true" >> "$GITHUB_OUTPUT"
-              echo "STATIC_UPDATE_PUSHED commit=$(git rev-parse HEAD) attempts=$publish_attempt"
-              break
-            fi
-            if [[ $publish_attempt -eq 3 ]]; then
-              echo "STATIC_UPDATE_PUSH_RACE_EXHAUSTED" >&2
-              exit 75
-            fi
-            echo "STATIC_UPDATE_PUSH_RACE retry=$publish_attempt"
-          done
+          node scripts/static/publish-exact-parent.js promote update "data: update static song shards"
 
       - name: Publish evidence
         run: |
@@ -330,7 +298,7 @@ jobs:
             echo "STATIC_UPDATE_INVALID_PENDING value=$pending" >&2
             exit 76
           }
-          read -r eligible cooling due_retries <<< "$(node -e 'const s=require("./data/static/v1/state.json"); const e=require("./scripts/static/no-song-retry").inspectionEligibility(s,Date.now()); console.log(e.readyQueue.length,e.coolingCount,e.unqueuedDue);')"
+          read -r eligible cooling due_retries <<< "$(node -e 'const fs=require("node:fs"),crypto=require("node:crypto");const raw=fs.readFileSync(process.env.STATIC_COVERAGE_RECEIPT);if(crypto.createHash("sha256").update(raw).digest("hex")!==process.env.STATIC_COVERAGE_PRIOR_RECEIPT_SHA256)throw Error("exact final receipt drift");const z=JSON.parse(raw);if(z.stage!=="collector-final"||!Array.isArray(z.holdIds))throw Error("exact final holds required");const held=new Set(z.holdIds);const s=require("./data/static/v1/state.json");const advisory={...s,queue:(s.queue||[]).filter(q=>!held.has(q.videoId)),noSongAttempts:Object.fromEntries(Object.entries(s.noSongAttempts||{}).filter(([id])=>!held.has(id)))};const e=require("./scripts/static/no-song-retry").inspectionEligibility(advisory,Date.now());console.log(e.readyQueue.length,e.coolingCount,e.unqueuedDue);')"
           [[ "$eligible" =~ ^[0-9]+$ && "$cooling" =~ ^[0-9]+$ && "$due_retries" =~ ^[0-9]+$ ]] || exit 78
           echo "due_retries=$due_retries" >> "$GITHUB_OUTPUT"
           # The retained ledger may be older than the cooldowns that became due.
@@ -359,6 +327,8 @@ jobs:
             fi
             echo "STATIC_UPDATE_PENDING_PRIORITY pending=$pending threshold=$STATIC_PENDING_PRIORITY_THRESHOLD dropped=$dropped round=$next_round"
             for dispatch_attempt in 1 2 3; do
+              source scripts/static/coverage-writer-queue.sh
+              guard_writer_continuation
               if gh workflow run static-update.yml --ref main -f video_limit="$VIDEO_LIMIT" -f priority_video_ids="$PRIORITY_VIDEO_IDS" -f drain_round="$next_round" -f drain_cooldown_seconds="$drain_cooldown_seconds"; then
                 echo "STATIC_UPDATE_PENDING_DRAIN_DISPATCHED attempt=$dispatch_attempt round=$next_round"
                 exit 0
@@ -377,6 +347,8 @@ jobs:
           echo "drain_pending=true" >> "$GITHUB_OUTPUT"
           next_round=$((DRAIN_ROUND + 1))
           echo "STATIC_UPDATE_CONTINUE pending=$pending video_limit=$VIDEO_LIMIT priority_video_ids=$PRIORITY_VIDEO_IDS round=$next_round"
+          source scripts/static/coverage-writer-queue.sh
+          guard_writer_continuation
           gh workflow run static-update.yml --ref main -f video_limit="$VIDEO_LIMIT" -f priority_video_ids="$PRIORITY_VIDEO_IDS" -f drain_round="$next_round"
 
       - name: Hand off dropped videos to the repair workflow
@@ -388,7 +360,8 @@ jobs:
           set -Eeuo pipefail
           ledger="data/static/v1/recovery/dropped-videos.json"
           if [[ ! -f "$ledger" ]]; then
-            node scripts/static/repair-dropped.js
+            source scripts/static/coverage-stage-runner.sh
+            run_coverage_diagnostic node scripts/static/repair-dropped.js
           fi
           dropped="$(node -e "const fs=require('node:fs'); const l=JSON.parse(fs.readFileSync('$ledger','utf8')); process.stdout.write(String(l.droppedVideoCount||0));")"
           [[ "$dropped" =~ ^[0-9]+$ ]] || {
@@ -402,6 +375,8 @@ jobs:
             exit 0
           fi
           echo "STATIC_UPDATE_HANDOFF dropped=$dropped"
+          source scripts/static/coverage-writer-queue.sh
+          guard_writer_continuation
           gh workflow run static-repair-dropped.yml --ref main
   # Re-arm marker: a push through this path starts a bounded recovery run after a superseded schedule at 2026-10-06T03:58Z.
   # Re-armed 2026-10-19T04:05Z: the 02:23Z and 03:23Z hourly schedules never fired and the pending queue stopped draining.

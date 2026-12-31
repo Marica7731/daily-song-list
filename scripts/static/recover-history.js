@@ -184,53 +184,94 @@ function rejectIncompleteSource(state, date, progress, source, sourcePath, proof
 }
 
 function purgeIncompleteSourceVideos(state, snapshotId, dataRoot, now = NOW) {
+  // Incomplete discovery is not an authorization to destructively remove prior
+  // raw records. A future separate, immutable exact source-removal receipt is
+  // required before any such staged deletion may be implemented.
   const result = { videoCount: 0, occurrenceCount: 0, fileCount: 0 };
   if (!snapshotId) return result;
+  assertOwnedRoot(dataRoot);
   const daysRoot = path.join(dataRoot, "days");
-  if (!fs.existsSync(daysRoot)) return result;
-  const removedVideoIds = new Set();
+  if (!existsIncludingLink(daysRoot)) return result;
+  assertOrdinaryDirectory(daysRoot);
+  const affectedIds = new Set();
+  let affectedFiles = 0, affectedOccurrences = 0;
   const files = [];
   for (const name of fs.readdirSync(daysRoot).sort()) {
     const target = path.join(daysRoot, name);
-    if (/^\d{4}-\d{2}-\d{2}\.json$/u.test(name) && fs.statSync(target).isFile()) files.push(target);
-    if (/^\d{4}-\d{2}-\d{2}$/u.test(name) && fs.statSync(target).isDirectory()) {
+    if (/^\d{4}-\d{2}-\d{2}\.json$/u.test(name)) {
+      assertOrdinaryFile(target);
+      files.push(target);
+    } else if (/^\d{4}-\d{2}-\d{2}$/u.test(name)) {
+      assertOrdinaryDirectory(target);
       for (const part of fs.readdirSync(target).filter((item) => /^part-\d{4}\.json$/u.test(item)).sort()) {
-        files.push(path.join(target, part));
+        const file = path.join(target, part);
+        assertOrdinaryFile(file);
+        files.push(file);
       }
     }
   }
   for (const file of files) {
-    const shard = readJsonIfExists(file);
-    if (!Array.isArray(shard?.videos)) throw new Error(`invalid day shard while purging incomplete source: ${file}`);
-    const removed = shard.videos.filter((video) => video.sourceSnapshotId === snapshotId);
-    if (!removed.length) continue;
-    for (const video of removed) {
-      removedVideoIds.add(video.videoId);
-      result.occurrenceCount += Array.isArray(video.songs) ? video.songs.length : 0;
-    }
-    const videos = shard.videos.filter((video) => video.sourceSnapshotId !== snapshotId);
-    if (videos.length) writeJson(file, { ...shard, updatedAt: now.toISOString(), videos });
-    else fs.rmSync(file);
-    result.fileCount += 1;
-  }
-  for (const name of fs.readdirSync(daysRoot).sort()) {
-    const target = path.join(daysRoot, name);
-    if (/^\d{4}-\d{2}-\d{2}$/u.test(name) && fs.statSync(target).isDirectory() && fs.readdirSync(target).length === 0) {
-      fs.rmdirSync(target);
+    const shard = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (!Array.isArray(shard?.videos)) throw new Error(`invalid day shard while inspecting incomplete source: ${file}`);
+    const affected = shard.videos.filter(video => video?.sourceSnapshotId === snapshotId);
+    if (!affected.length) continue;
+    affectedFiles += 1;
+    for (const video of affected) {
+      if (!video.videoId || !Array.isArray(video.songs)) throw new Error("invalid incomplete-source record");
+      affectedIds.add(video.videoId);
+      affectedOccurrences += video.songs.length;
     }
   }
-  result.videoCount = removedVideoIds.size;
-  if (removedVideoIds.size) {
-    state.processedVideoIds = (state.processedVideoIds || []).filter((videoId) => !removedVideoIds.has(videoId));
+  if (affectedIds.size) {
+    throw new Error(`STATIC_RECOVERY_INCOMPLETE_SOURCE_PURGE_REQUIRES_IMMUTABLE_REMOVAL_RECEIPT snapshot=${snapshotId} videos=${affectedIds.size} occurrences=${affectedOccurrences} files=${affectedFiles}`);
   }
   return result;
+}
+
+function existsIncludingLink(file) {
+  try { fs.lstatSync(file); return true; }
+  catch (error) { if (error.code === "ENOENT") return false; throw error; }
+}
+function assertOrdinaryDirectory(file) {
+  const st = fs.lstatSync(file);
+  if (!st.isDirectory() || st.isSymbolicLink()) throw new Error("unsafe legacy day directory: " + file);
+}
+function assertOrdinaryFile(file) {
+  const st = fs.lstatSync(file);
+  if (!st.isFile() || st.isSymbolicLink()) throw new Error("unsafe legacy day file: " + file);
 }
 
 function importLegacyDocument(dataRoot, state, document, source, now, maxShardBytes) {
   if (document.id !== "all" || document.retentionPolicy !== "permanent") throw new Error("legacy document is not the permanent all dataset");
   if (document.generatedAt !== source.generatedAt) throw new Error(`legacy generatedAt mismatch: ${document.generatedAt}`);
   if (!Array.isArray(document.items) || document.items.length === 0) throw new Error("legacy all is empty");
-  const existingIds = new Set(readDayVideos(dataRoot).map((item) => item.videoId));
+  assertOwnedRoot(dataRoot);
+  // All existing raw bytes must survive. Reject suspicious day layout before
+  // the previous projection's permissive directory/file scan follows it.
+  const daysRoot = path.join(dataRoot, "days");
+  const rawIds = new Set();
+  const checkRaw = file => {
+    assertOrdinaryFile(file);
+    const shard = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (!Array.isArray(shard?.videos) || shard.videos.some(video =>
+      !video || typeof video.videoId !== "string" || !video.videoId || !Array.isArray(video.songs))) {
+      throw new Error("STATIC_RECOVERY_LEGACY_DAY_SCHEMA_HOLD:" + path.relative(dataRoot, file));
+    }
+    for (const video of shard.videos) rawIds.add(video.videoId);
+  };
+  if (existsIncludingLink(dataRoot)) assertOrdinaryDirectory(dataRoot);
+  if (existsIncludingLink(daysRoot)) {
+    assertOrdinaryDirectory(daysRoot);
+    for (const name of fs.readdirSync(daysRoot).sort()) {
+      const file = path.join(daysRoot, name);
+      if (/^\d{4}-\d{2}-\d{2}\.json$/u.test(name)) checkRaw(file);
+      else if (/^\d{4}-\d{2}-\d{2}$/u.test(name)) {
+        assertOrdinaryDirectory(file);
+        for (const part of fs.readdirSync(file).filter(item => /^part-\d{4}\.json$/u.test(item))) checkRaw(path.join(file, part));
+      }
+    }
+  }
+  const existingIds = new Set([...rawIds, ...readDayVideos(dataRoot).map(item => item.videoId)]);
   const byDay = new Map();
   const seenVideos = new Set();
   const seenOccurrences = new Set();
@@ -253,9 +294,21 @@ function importLegacyDocument(dataRoot, state, document, source, now, maxShardBy
     if (!byDay.has(day)) byDay.set(day, []);
     byDay.get(day).push(video);
   }
+  // Preflight the entire batch before its first write. If any proposed new
+  // record shares an existing day layout, do not replace or relabel that day:
+  // hold this exact import until an independently verified additive merge exists.
+  const planned = [...byDay.entries()].sort().map(([day, videos]) =>
+    planNewLegacyDay(dataRoot, day, videos, now, maxShardBytes));
+  for (const day of planned) assertNewLegacyDay(day.dayRoot);
   let shardCount = 0;
-  for (const [day, videos] of [...byDay.entries()].sort()) {
-    shardCount += writeDayParts(dataRoot, day, videos, now, maxShardBytes);
+  if (planned.length) fs.mkdirSync(daysRoot, { recursive: true });
+  for (const day of planned) {
+    assertNewLegacyDay(day.dayRoot);
+    // Exclusive directory and file creation: never delete or overwrite an
+    // existing raw path, even if another writer introduces a conflicting path.
+    fs.mkdirSync(day.dayRoot);
+    for (const part of day.parts) fs.writeFileSync(part.path, part.body, { flag: "wx" });
+    shardCount += day.parts.length;
   }
   state.processedVideoIds = [...new Set([...(state.processedVideoIds || []), ...seenVideos])].sort();
   const timestamps = document.items.map((item) => Number(item.publishedTimestamp)).filter(Number.isFinite);
@@ -314,27 +367,33 @@ function normalizeLegacyVideo(item, source, generatedAt, identityAudit = { deriv
   };
 }
 
-function writeDayParts(dataRoot, day, videos, now, maxShardBytes) {
+function assertNewLegacyDay(dayRoot) {
+  if (existsIncludingLink(dayRoot) || existsIncludingLink(dayRoot + ".json")) {
+    throw new Error("STATIC_RECOVERY_LEGACY_DAY_OVERLAP_HOLD:" + path.basename(dayRoot));
+  }
+}
+
+function planNewLegacyDay(dataRoot, day, videos, now, maxShardBytes) {
+  if (!/^\d{4}-\d{2}-\d{2}$/u.test(day)) throw new Error("invalid legacy day");
   const dayRoot = path.join(dataRoot, "days", day);
-  fs.rmSync(dayRoot, { recursive: true, force: true });
-  fs.mkdirSync(dayRoot, { recursive: true });
+  assertNewLegacyDay(dayRoot);
   const parts = [];
   let current = [];
-  for (const video of videos.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.videoId.localeCompare(b.videoId))) {
+  const body = rows => `${JSON.stringify({ schemaVersion: 1, day, updatedAt: now.toISOString(), videos: rows }, null, 2)}\n`;
+  for (const video of [...videos].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.videoId.localeCompare(b.videoId))) {
     const candidate = [...current, video];
-    const bytes = Buffer.byteLength(`${JSON.stringify({ schemaVersion: 1, day, updatedAt: now.toISOString(), videos: candidate }, null, 2)}\n`);
-    if (current.length && bytes > maxShardBytes) {
+    if (current.length && Buffer.byteLength(body(candidate)) > maxShardBytes) {
       parts.push(current);
       current = [video];
     } else current = candidate;
   }
   if (current.length) parts.push(current);
-  parts.forEach((part, index) => {
+  return { dayRoot, parts: parts.map((part, index) => {
     const file = path.join(dayRoot, `part-${String(index + 1).padStart(4, "0")}.json`);
-    writeJson(file, { schemaVersion: 1, day, updatedAt: now.toISOString(), videos: part });
-    if (fs.statSync(file).size > maxShardBytes) throw new Error(`legacy day shard exceeds limit: ${file}`);
-  });
-  return parts.length;
+    const bytes = body(part);
+    if (Buffer.byteLength(bytes) > maxShardBytes) throw new Error(`legacy day shard exceeds limit: ${file}`);
+    return { path: file, body: bytes };
+  }) };
 }
 
 function migrateRecoveryState(state) {
