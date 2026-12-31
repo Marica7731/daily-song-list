@@ -7,7 +7,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: import-static-v1
+  group: daily-song-list-static-update
   cancel-in-progress: false
 
 jobs:
@@ -18,35 +18,57 @@ jobs:
       - name: Checkout destination
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 1
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Capture exact immutable writer parent
+        run: |
+          set -Eeuo pipefail
+          node scripts/static/publish-exact-parent.js capture
 
       - name: Sparse checkout source static data
         run: |
-          git clone --depth 1 --single-branch --branch main --filter=blob:none --sparse https://github.com/Marica7731/daily-song-list-archive.git source
-          cd source
+          set -Eeuo pipefail
+          source_root="$(mktemp -d "$RUNNER_TEMP/static-import-source.XXXXXXXX")"
+          git clone --depth 1 --single-branch --branch main --filter=blob:none --sparse https://github.com/Marica7731/daily-song-list-archive.git "$source_root"
+          cd "$source_root"
+          source_head="$(git rev-parse HEAD)"
+          echo "STATIC_IMPORT_SOURCE_ROOT=$source_root" >> "$GITHUB_ENV"
+          echo "STATIC_IMPORT_SOURCE_HEAD=$source_head" >> "$GITHUB_ENV"
           git sparse-checkout set data/static/v1
           test -f data/static/v1/meta.json
           test -f data/static/v1/search/manifest.json
           echo "SOURCE_FILES=$(find data/static/v1 -type f | wc -l)"
           echo "SOURCE_BYTES=$(du -sb data/static/v1 | cut -f1)"
 
+      - name: Verify exact import source and no-loss state before replacement
+        run: |
+          set -Eeuo pipefail
+          node - <<'NODE'
+          const v=require('./scripts/static/verify-import-main-safety');
+          const r=v.verifyImportState(process.cwd(),process.env.STATIC_COVERAGE_PARENT_HEAD,process.env.STATIC_IMPORT_SOURCE_HEAD,process.env.STATIC_IMPORT_SOURCE_ROOT);
+          console.log('STATIC_IMPORT_STATE_VERIFIED '+JSON.stringify(r));
+          NODE
+
       - name: Replace destination static data
         run: |
           mkdir -p data/static
           rm -rf data/static/v1
-          cp -a source/data/static/v1 data/static/v1
+          cp -a "$STATIC_IMPORT_SOURCE_ROOT/data/static/v1" data/static/v1
           test -f data/static/v1/meta.json
           echo "DEST_FILES=$(find data/static/v1 -type f | wc -l)"
           echo "DEST_BYTES=$(du -sb data/static/v1 | cut -f1)"
 
+      - name: Validate imported static shards
+        run: npm run static:validate
+
       - name: Commit and push
+        id: commit
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/static/v1
-          if git diff --cached --quiet; then
-            echo "No data changes"
-          else
-            git commit -m "Import static v1 from archive main"
-            git push
-          fi
+          set -Eeuo pipefail
+          node scripts/static/publish-exact-parent.js promote import "Import static v1 from archive main"

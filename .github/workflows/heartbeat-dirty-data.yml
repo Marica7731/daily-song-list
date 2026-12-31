@@ -26,8 +26,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: daily-song-list-dirty-heartbeat
-  cancel-in-progress: true
+  group: daily-song-list-static-update
+  cancel-in-progress: false
 
 jobs:
   clean:
@@ -37,6 +37,7 @@ jobs:
       - name: Checkout bounded delivery surface
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 2
           filter: blob:none
           sparse-checkout-cone-mode: false
@@ -59,6 +60,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      - name: Capture exact original parent before computation
+        run: |
+          set -Eeuo pipefail
+          node scripts/static/publish-exact-parent.js capture
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]] || {
+              echo "STATIC_PARENT_TRIGGER_DRIFT" >&2
+              exit 75
+            }
+          fi
 
       - name: Resolve bounded heartbeat input
         id: input
@@ -205,50 +217,30 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- config/curation-overrides.json data/review/heartbeat-state.json data/review/heartbeat-summary.json
-          if git diff --cached --name-only | grep -E '^data/static/v1/days/'; then
-            echo "HEARTBEAT_STAGED_RAW_HISTORY" >&2
-            exit 74
+          mapfile -d '' -t staged < <(git diff --cached --name-only --no-renames -z)
+          for file in "${staged[@]}"; do
+            case "$file" in
+              config/curation-overrides.json|data/review/heartbeat-state.json|data/review/heartbeat-summary.json) ;;
+              *) echo "HEARTBEAT_STAGED_UNEXPECTED_PATH path=$file" >&2; exit 74 ;;
+            esac
+          done
+          # Rebuild-only output is published from the job, never committed by this workflow.
+          git restore --worktree -- data/static/v1
+          # Keep known generated patch evidence outside the worktree when it is untracked.
+          # Unknown review output remains a fail-closed scope error in the shared helper.
+          if [[ -f data/review/heartbeat-patch.json ]] && ! git ls-files --error-unmatch -- data/review/heartbeat-patch.json >/dev/null 2>&1 && ! git check-ignore -q -- data/review/heartbeat-patch.json; then
+            evidence="$RUNNER_TEMP/dsl-heartbeat-patch-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
+            [[ ! -L data/review/heartbeat-patch.json && ! -e "$evidence" ]] || exit 74
+            mv -- data/review/heartbeat-patch.json "$evidence"
           fi
           if git diff --cached --quiet; then
+            node scripts/static/publish-exact-parent.js assert-noop heartbeat
             echo "updated=false" >> "$GITHUB_OUTPUT"
             echo "HEARTBEAT_NO_DERIVED_CHANGES"
             exit 0
           fi
           git commit -m "data: heartbeat dirty batch"
-          # Rebuild-only output is published from the job, never committed by this workflow.
-          git restore --worktree -- data/static/v1
-          index_file="$(mktemp)"
-          trap 'rm -f "$index_file"' EXIT
-          allowed_paths='config/curation-overrides.json|data/review/heartbeat-state.json|data/review/heartbeat-summary.json'
-          for attempt in 1 2 3 4 5; do
-            git fetch --depth=1 origin main
-            base="$(git rev-parse FETCH_HEAD)"
-            GIT_INDEX_FILE="$index_file" git read-tree "$base"
-            for path in config/curation-overrides.json data/review/heartbeat-state.json data/review/heartbeat-summary.json; do
-              mode="$(git ls-files -s -- "$path" | awk 'NR == 1 { print $1 }')"
-              blob="$(git hash-object -w "$path")"
-              GIT_INDEX_FILE="$index_file" git update-index --add --cacheinfo "$mode,$blob,$path"
-            done
-            tree="$(GIT_INDEX_FILE="$index_file" git write-tree)"
-            commit="$(git commit-tree "$tree" -p "$base" -m "data: heartbeat dirty batch")"
-            mapfile -t paths < <(git diff --name-only "$base" "$commit")
-            for path in "${paths[@]}"; do
-              if [[ ! "$path" =~ ^($allowed_paths)$ ]]; then
-                echo "HEARTBEAT_TRANSPLANT_UNEXPECTED_PATH path=$path" >&2
-                exit 76
-              fi
-            done
-            if git push origin "$commit:main"; then
-              echo "updated=true" >> "$GITHUB_OUTPUT"
-              echo "commit=$commit" >> "$GITHUB_OUTPUT"
-              echo "HEARTBEAT_PUSHED commit=$commit attempt=$attempt"
-              exit 0
-            fi
-            echo "HEARTBEAT_PUSH_RACE retry=$attempt"
-            sleep $((attempt * 3))
-          done
-          echo "HEARTBEAT_PUSH_RACE_EXHAUSTED" >&2
-          exit 77
+          node scripts/static/publish-exact-parent.js publish-committed heartbeat
 
       - name: Dispatch Pages and verify the published snapshot
         id: publish

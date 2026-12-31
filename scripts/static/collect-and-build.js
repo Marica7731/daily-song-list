@@ -17,6 +17,8 @@ const {
 const { cleanStaticVideos } = require("./quality-guard");
 const { createBlockedSourceMatcher, loadEffectiveBlocklist } = require("../blocked-vtuber-utils");
 const { inspectionEligibility, isRetryDue, retryLadderMinutes } = require("./no-song-retry");
+const { collectPublishedVideoIds, reconcileAuditedCoverage } = require("./import-coverage-reconciliation");
+const { openCoverageTransaction } = require("./coverage-parent-manifest");
 const { buildQualityReview } = require("./quality-review");
 const { canonicalizeStaticSong, shouldPublishStaticSong } = require("./yorushika-catalog");
 
@@ -78,19 +80,37 @@ if (require.main === module) {
 async function main() {
   assertOwnedRoot(DATA_ROOT);
   fs.mkdirSync(DATA_ROOT, { recursive: true });
+  const tx = openStrictCoverage();
+  if (process.env.STATIC_COVERAGE_FINALIZE_ONLY === "1") {
+    if (!tx) throw new Error("coverage finalize requires strict transaction");
+    return finalizeCoverageGeneration(tx);
+  }
+  if (tx && ![null, "repair-advisory"].includes(tx.priorStage)) throw new Error("out-of-order strict collector stage");
+  // The legacy entrypoint may still collect without imports, but must never retire
+  // audited import history without the workflow's independently pinned generation.
+  if (!tx && readChannelSetlistImports(DATA_ROOT).length) throw new Error("audited imports require strict coverage transaction");
   const fixture = process.env.STATIC_SOURCE_FIXTURE ? readJson(path.resolve(process.env.STATIC_SOURCE_FIXTURE)) : null;
   const source = fixture ? fixtureSource(fixture) : await liveSource(NOW);
   if (!source.complete) throw new Error(`source coverage is not complete: ${source.reason || "unknown"}`);
   if (!source.snapshotId || !source.items.length) throw new Error("source snapshot is empty or has no identity");
 
   const statePath = path.join(DATA_ROOT, "state.json");
-  const state = readJsonIfExists(statePath) || initialState(NOW);
+  const state = tx ? readStrictState(statePath, tx) : (readJsonIfExists(statePath) || initialState(NOW));
   const priorityIds = requestedInspectionPriorityIds();
   const retryOptions = { ladder: retryLadderMinutes(), retryPriorityIds: REPAIR_MODE ? priorityIds : [] };
   enqueueSnapshot(state, source, NOW, retryOptions);
-  const channelSetlistImports = reconcileChannelSetlistImports(state, DATA_ROOT);
-  const { readyQueue, coolingCount, unqueuedDue } = inspectionEligibility(state, NOW.getTime(), retryOptions);
-  const batch = selectInspectionBatch(readyQueue, VIDEO_LIMIT, NOW, priorityIds);
+  // Strict intermediate coverage is advisory. Never carry a tentative retirement
+  // into a later pass: a new day's cross-channel collision may invalidate it.
+  const advisoryState = tx ? structuredClone(state) : state;
+  const { imports: channelSetlistImports, decision } = tx
+    ? reconcileStrictCoverage(advisoryState, DATA_ROOT, NOW, tx)
+    : reconcileChannelSetlistCoverage(advisoryState, DATA_ROOT, NOW);
+  const auditedIds = tx ? new Set(channelSetlistImports.flatMap(entry => entry.auditedVideoIds)) : new Set();
+  state.channelSetlistImports = channelSetlistImports.map((entry) => ({ path: entry.path, ...entry.summary }));
+  const { readyQueue, coolingCount, unqueuedDue } = inspectionEligibility(advisoryState, NOW.getTime(), retryOptions);
+  const eligible = readyQueue.filter(({ videoId }) => !decision.holdIds.has(videoId));
+  console.log(`[import-coverage] review_holds=${decision.holdIds.size} held_ready=${readyQueue.length - eligible.length}`);
+  const batch = selectInspectionBatch(eligible, VIDEO_LIMIT, NOW, priorityIds);
   console.log(`[static-update] inspection_eligible=${readyQueue.length} cooling=${coolingCount} unqueued_retry_due=${unqueuedDue} selected=${batch.length}`);
   const completed = [];
   const failures = [];
@@ -113,21 +133,31 @@ async function main() {
     );
   }
 
-  persistCompleted(state, completed, NOW);
+  persistCompleted(state, completed, NOW, DATA_ROOT, { coverageTransaction: tx, deferAuditedPositiveIds: auditedIds });
   state.lastAttemptAt = NOW.toISOString();
   state.lastSourceSnapshotId = source.snapshotId;
   state.lastSourceCapturedAt = source.capturedAt;
   state.sourceCoverage = source.coverage;
   state.lastFailures = failures.slice(0, 20);
-  state.queue = state.queue.filter((entry) => !completed.some(({ candidate }) => candidate.videoId === entry.videoId));
+  state.queue = state.queue.filter((entry) => !completed.some(({ candidate, result }) =>
+    candidate.videoId === entry.videoId && !(tx && auditedIds.has(candidate.videoId) && result.detail?.songs?.length)));
   state.updatedAt = NOW.toISOString();
-  writeJson(statePath, state);
+  let staged = null;
+  if (tx) staged = reconcileStrictCoverage(structuredClone(state), DATA_ROOT, NOW, tx);
+  else writeJson(statePath, state);
   const summary = buildStaticSite(DATA_ROOT, state, NOW, {
     pageSize: PAGE_SIZE,
     maxShardBytes: MAX_SHARD_BYTES,
-    channelSetlistImports,
+    channelSetlistImports: staged?.imports || channelSetlistImports,
+    publicationProjection: staged?.projection,
   });
   if (summary.songOccurrenceCount < 1) throw new Error("first static release has no song occurrences");
+  if (tx) {
+    assertProjectionCurrent(tx, staged.projectionManifestSha256);
+    writeJson(statePath, state, { coverageTransaction: tx });
+    const sealed = tx.seal({ stage: "collector-staged", projectionManifestSha256: staged.projectionManifestSha256, retiredIds: [], holdIds: [...staged.decision.holdIds] });
+    console.log("STATIC_COVERAGE_SEALED stage=collector-staged sha256=" + sealed.receiptSha256);
+  }
   console.log(
     `[static-update] snapshot=${source.snapshotId} processed=${completed.length}/${batch.length} pending=${state.queue.length} videos=${summary.videoCount} songs=${summary.songOccurrenceCount}`,
   );
@@ -299,7 +329,8 @@ function selectInspectionBatch(queue, limit, now = NOW, priorityVideoIds = reque
   return chosen.slice(0, boundedLimit).map((entry) => entry.candidate);
 }
 
-function persistCompleted(state, completed, now, dataRoot = DATA_ROOT) {
+function persistCompleted(state, completed, now, dataRoot = DATA_ROOT, options = {}) {
+  const { coverageTransaction: tx = null, deferAuditedPositiveIds = new Set() } = options;
   const processed = new Set(state.processedVideoIds || []);
   const noSongAttempts = { ...(state.noSongAttempts || {}) };
   const daysRoot = path.join(dataRoot, "days");
@@ -310,6 +341,22 @@ function persistCompleted(state, completed, now, dataRoot = DATA_ROOT) {
   const readVideoDayIndex = () => {
     if (videoDayIndex) return videoDayIndex;
     videoDayIndex = new Map();
+    if (tx) {
+      const snapshot = tx.verify();
+      const input = { tx, files: snapshot.files };
+      for (const file of strictInputPaths(input, daysRoot, name =>
+        /^\d{4}-\d{2}-\d{2}\.json$/u.test(name) || /^\d{4}-\d{2}-\d{2}\/part-\d{4}\.json$/u.test(name))) {
+        const shard = readCoverageJson(input, file);
+        if (!Array.isArray(shard.videos)) throw new Error("incomplete coverage day schema");
+        const day = path.relative(daysRoot, file).split(path.sep)[0].replace(/\.json$/u, "");
+        for (const video of shard.videos) {
+          const entries = videoDayIndex.get(video.videoId) || [];
+          entries.push({ day, file });
+          videoDayIndex.set(video.videoId, entries);
+        }
+      }
+      return videoDayIndex;
+    }
     if (!fs.existsSync(daysRoot)) return videoDayIndex;
     for (const name of fs.readdirSync(daysRoot).sort()) {
       const target = path.join(daysRoot, name);
@@ -331,8 +378,9 @@ function persistCompleted(state, completed, now, dataRoot = DATA_ROOT) {
             days.push(entry);
             videoDayIndex.set(video.videoId, days);
           }
-        } catch {
-          // A malformed shard is reported by the repair audit; it must not stop this build.
+        } catch (error) {
+          if (tx) throw error;
+          // A malformed shard is reported by the legacy repair audit.
         }
       }
     }
@@ -348,23 +396,31 @@ function persistCompleted(state, completed, now, dataRoot = DATA_ROOT) {
       noSongAttempts[candidate.videoId] = record;
       continue;
     }
-    processed.add(candidate.videoId);
-    delete noSongAttempts[candidate.videoId];
+    // For audited positive raw results, the exact final global visibility alone may
+    // retire old queue/history. Non-audited native behavior is unchanged.
+    if (!deferAuditedPositiveIds.has(candidate.videoId)) {
+      processed.add(candidate.videoId);
+      delete noSongAttempts[candidate.videoId];
+    }
     const day = isoDay(detail.publishedTimestamp || candidate.publishedTimestamp || candidate.snapshotCapturedAt || now);
     const dayPath = path.join(dataRoot, "days", `${day}.json`);
-    const shard = readJsonIfExists(dayPath) || { schemaVersion: 1, day, videos: [] };
+    const shard = tx
+      ? (fs.existsSync(dayPath) ? JSON.parse(tx.readInput(dayPath).toString("utf8")) : { schemaVersion: 1, day, videos: [] })
+      : (readJsonIfExists(dayPath) || { schemaVersion: 1, day, videos: [] });
+    if (tx && !Array.isArray(shard.videos)) throw new Error("incomplete coverage day schema");
     const normalized = normalizeVideo(detail, candidate, now);
     if (String(candidate.snapshotId || "").startsWith("repair-")) {
       for (const stale of readVideoDayIndex().get(normalized.videoId) || []) {
         if (stale.day === day) continue;
         try {
-          const staleShard = readJson(stale.file);
+          const staleShard = tx ? JSON.parse(tx.readInput(stale.file).toString("utf8")) : readJson(stale.file);
           if (!(staleShard.videos || []).some((item) => item.videoId === normalized.videoId)) continue;
           staleShard.videos = (staleShard.videos || []).filter((item) => item.videoId !== normalized.videoId);
           staleShard.updatedAt = now.toISOString();
-          writeJson(stale.file, staleShard);
-        } catch {
-          // Same rule as above: never let one bad shard block republishing the good copy.
+          writeJson(stale.file, staleShard, { coverageTransaction: tx });
+        } catch (error) {
+          if (tx) throw error;
+          // Same rule as above for legacy non-transaction use.
         }
       }
     }
@@ -377,7 +433,7 @@ function persistCompleted(state, completed, now, dataRoot = DATA_ROOT) {
     shard.videos = [...shard.videos.filter((item) => item.videoId !== normalized.videoId), normalized]
       .sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt)) || a.videoId.localeCompare(b.videoId));
     shard.updatedAt = now.toISOString();
-    writeJson(dayPath, shard);
+    writeJson(dayPath, shard, { coverageTransaction: tx });
   }
   state.processedVideoIds = [...processed].sort();
   state.noSongAttempts = noSongAttempts;
@@ -421,15 +477,7 @@ function normalizeVideo(detail, candidate, now) {
 
 function buildStaticSite(dataRoot, state, now, options = {}) {
   const channelSetlistImports = options.channelSetlistImports || readChannelSetlistImports(dataRoot);
-  const curationContext = loadCurationContext();
-  const baselineVideos = readDayVideos(dataRoot, channelSetlistImports, curationContext).filter((video) => !isStaticBlockedChannel(video));
-  const additions = loadReviewedSetlistAdditions(REVIEWED_SETLIST_ADDITIONS_PATH);
-  const inputVideos = additions.length ? applyReviewedSetlistAdditions(baselineVideos, additions, {
-    project: (video, songs) => curatePublishedVideo({ ...video, songs }, curationContext).songs,
-  }) : baselineVideos;
-  const { videos: cleanedVideos, audit, artistArchive } = cleanStaticVideos(inputVideos);
-  const collectedChannels = loadCollectedChannels();
-  const videos = cleanedVideos.map((video) => hydrateCollectedChannel(video, collectedChannels));
+  const { inputVideos, videos, audit, artistArchive } = options.publicationProjection || projectStaticPublication(dataRoot, channelSetlistImports);
   const review = buildQualityReview(videos, audit, now);
   const generatedRoots = ["rankings", "entities", "sources", "search"];
   for (const name of generatedRoots) resetGeneratedRoot(dataRoot, name);
@@ -868,15 +916,16 @@ function writeSearch(dataRoot, entities, now, maxShardBytes) {
   writeJson(path.join(dataRoot, "search", "manifest.json"), { schemaVersion: 1, generatedAt: now.toISOString(), shards });
 }
 
-function readChannelSetlistImports(dataRoot = DATA_ROOT) {
+function readChannelSetlistImports(dataRoot = DATA_ROOT, coverageInput = null) {
   const importsRoot = path.join(dataRoot, "imports");
-  if (!fs.existsSync(importsRoot)) return [];
-  if (!fs.statSync(importsRoot).isDirectory()) throw new Error("channel setlist imports root is not a directory");
-  const files = fs.readdirSync(importsRoot)
-    .filter((name) => name.endsWith(".json") && name !== "inspection-priority-ids.json")
-    .sort();
+  if (!coverageInput && !fs.existsSync(importsRoot)) return [];
+  if (!coverageInput && !fs.statSync(importsRoot).isDirectory()) throw new Error("channel setlist imports root is not a directory");
+  const files = coverageInput
+    ? strictInputPaths(coverageInput, importsRoot, name => name.endsWith(".json") && name !== "inspection-priority-ids.json").map(file => path.basename(file))
+    : fs.readdirSync(importsRoot).filter((name) => name.endsWith(".json") && name !== "inspection-priority-ids.json").sort();
   return files.map((name) => {
-    const payload = readJson(path.join(importsRoot, name));
+    const file = path.join(importsRoot, name);
+    const payload = coverageInput ? readCoverageJson(coverageInput, file) : readJson(file);
     if (payload.schemaVersion !== 1 || payload.kind !== "channel-setlists") {
       throw new Error(`unsupported channel setlist import: ${name}`);
     }
@@ -936,15 +985,127 @@ function readChannelSetlistImports(dataRoot = DATA_ROOT) {
   });
 }
 
-function reconcileChannelSetlistImports(state, dataRoot = DATA_ROOT) {
-  const imports = readChannelSetlistImports(dataRoot);
-  const audited = new Set(imports.flatMap((entry) => entry.auditedVideoIds));
-  if (audited.size) {
-    state.processedVideoIds = [...new Set([...(state.processedVideoIds || []), ...audited])].sort();
-    state.queue = (state.queue || []).filter((candidate) => !audited.has(String(candidate?.videoId || "")));
-    state.noSongAttempts = { ...(state.noSongAttempts || {}) };
-    for (const videoId of audited) delete state.noSongAttempts[videoId];
+// Same exact global projection as runtime generation, with no writes to generated roots.
+function projectStaticPublication(dataRoot, channelSetlistImports, nativeCoverage = null, coverageInput = null) {
+  const curationContext = loadCurationContext();
+  const baselineVideos = readDayVideos(dataRoot, channelSetlistImports, curationContext, nativeCoverage, coverageInput).filter((video) => !isStaticBlockedChannel(video));
+  const additions = loadReviewedSetlistAdditions(REVIEWED_SETLIST_ADDITIONS_PATH);
+  const inputVideos = additions.length ? applyReviewedSetlistAdditions(baselineVideos, additions, {
+    project: (video, songs) => curatePublishedVideo({ ...video, songs }, curationContext).songs,
+  }) : baselineVideos;
+  const { videos: cleanedVideos, audit, artistArchive } = cleanStaticVideos(inputVideos);
+  const collectedChannels = loadCollectedChannels();
+  const videos = cleanedVideos.map((video) => hydrateCollectedChannel(video, collectedChannels));
+  return { inputVideos, videos, audit, artistArchive };
+}
+
+// By construction the effective visible projection and raw native metadata below
+// are collected from the SAME in-memory day/import input pass in this isolated run.
+// If projection fails, only fallback diagnostic metadata is read: no retirement.
+// Strict generation envelope for workflow-owned isolated checkout only.
+function openStrictCoverage() {
+  const parentHead = process.env.STATIC_COVERAGE_PARENT_HEAD;
+  const receiptPath = process.env.STATIC_COVERAGE_RECEIPT;
+  const expectedParentTree = process.env.STATIC_COVERAGE_PARENT_TREE;
+  const expectedReceiptSha256 = process.env.STATIC_COVERAGE_PRIOR_RECEIPT_SHA256;
+  if (!parentHead && !receiptPath && !expectedParentTree && !expectedReceiptSha256) return null;
+  if (!parentHead || !receiptPath || !expectedParentTree) throw new Error("incomplete strict coverage environment");
+  if (DATA_ROOT !== path.resolve(ROOT, "data/static/v1")) throw new Error("strict coverage requires exact isolated repo static data root");
+  return openCoverageTransaction({ repo: ROOT, dataRoot: DATA_ROOT, parentHead, receiptPath, expectedParentTree, expectedReceiptSha256 });
+}
+function readStrictState(file, tx) {
+  const state = JSON.parse(tx.readInput(file).toString("utf8"));
+  if (!state || !Array.isArray(state.processedVideoIds) || !Array.isArray(state.queue) ||
+      (state.noSongAttempts != null && (typeof state.noSongAttempts !== "object" || Array.isArray(state.noSongAttempts)))) {
+    throw new Error("incomplete strict parent state schema");
   }
+  return state;
+}
+function strictInputPaths(input, dir, predicate) {
+  const rel = file => path.relative(dir, file).split(path.sep);
+  // Match the old day-directory traversal exactly (directory name before its
+  // same-day .json sibling, and then lexicographic part order). Full pathname
+  // string sorting would invert those two if both historical layouts coexist.
+  const compare = (left, right) => {
+    const a = rel(left), b = rel(right);
+    for (let i = 0; i < Math.min(a.length, b.length); i++) {
+      if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1;
+    }
+    return a.length - b.length;
+  };
+  return input.files.map(row => path.resolve(ROOT, row.path))
+    .filter(file => file.startsWith(dir + path.sep) && predicate(rel(file).join("/"))).sort(compare);
+}
+function readCoverageJson(input, file) { return JSON.parse(input.tx.readInput(file).toString("utf8")); }
+function assertProjectionCurrent(tx, expected) {
+  if (tx.verify().manifestSha256 !== expected) throw new Error("coverage input generation drift");
+}
+function reconcileStrictCoverage(state, dataRoot, now, tx) {
+  const snap = tx.verify();
+  if (!Array.isArray(snap.files)) throw new Error("missing independently pinned input inventory");
+  const input = { tx, files: snap.files };
+  const imports = readChannelSetlistImports(dataRoot, input);
+  const nativeCoverage = { ids: new Set(), positiveIds: new Set(), metadataIncomplete: [], unreadable: [] };
+  // No fallback or missing-array-as-empty in strict mode. Actual raw observation and
+  // global effective projection consume the same exact manifest-bound input bytes.
+  const projection = projectStaticPublication(dataRoot, imports, nativeCoverage, input);
+  assertProjectionCurrent(tx, snap.manifestSha256);
+  const effective = {
+    visibleIds: new Set(projection.videos.map(video => String(video.videoId))),
+    metadataIncompleteIds: new Set(projection.videos.filter(video =>
+      !String(video.title || "").trim() || !String(video.channelName || "").trim()).map(video => String(video.videoId))),
+  };
+  const decision = reconcileAuditedCoverage(state, imports, nativeCoverage, effective, now);
+  return { imports, nativeCoverage, projection, decision, projectionManifestSha256: snap.manifestSha256 };
+}
+function finalizeCoverageGeneration(tx) {
+  const snap = tx.verify();
+  if (snap.priorStage !== "collector-staged") throw new Error("coverage finalize requires successful staged collector");
+  const statePath = path.join(DATA_ROOT, "state.json");
+  const state = readStrictState(statePath, tx);
+  const final = reconcileStrictCoverage(state, DATA_ROOT, NOW, tx);
+  state.channelSetlistImports = final.imports.map(entry => ({ path: entry.path, ...entry.summary }));
+  state.updatedAt = NOW.toISOString();
+  const summary = buildStaticSite(DATA_ROOT, state, NOW, {
+    pageSize: PAGE_SIZE, maxShardBytes: MAX_SHARD_BYTES,
+    channelSetlistImports: final.imports, publicationProjection: final.projection,
+  });
+  if (summary.songOccurrenceCount < 1) throw new Error("first static release has no song occurrences");
+  assertProjectionCurrent(tx, final.projectionManifestSha256);
+  writeJson(statePath, state, { coverageTransaction: tx });
+  const sealed = tx.seal({ stage: "collector-final", projectionManifestSha256: final.projectionManifestSha256,
+    retiredIds: [...final.decision.retiredVisibleIds], holdIds: [...final.decision.holdIds] });
+  console.log("STATIC_COVERAGE_SEALED stage=collector-final sha256=" + sealed.receiptSha256);
+  console.log("[static-coverage] final staged generation sealed; exact parent-CAS still required");
+}
+
+function reconcileChannelSetlistCoverage(state, dataRoot = DATA_ROOT, now = NOW, requireNativeCoverage = false) {
+  const imports = readChannelSetlistImports(dataRoot);
+  let coverage = { ids: new Set(), positiveIds: new Set(), metadataIncomplete: [], unreadable: [] };
+  let effective = null;
+  if (imports.length) {
+    try {
+      const { videos } = projectStaticPublication(dataRoot, imports, coverage);
+      effective = {
+        visibleIds: new Set(videos.map((video) => String(video.videoId))),
+        metadataIncompleteIds: new Set(videos.filter((video) =>
+          !String(video.title || "").trim() || !String(video.channelName || "").trim()
+        ).map((video) => String(video.videoId))),
+      };
+    } catch (error) {
+      // Fallback is diagnostics only; no positive or negative proof.
+      coverage = collectPublishedVideoIds(dataRoot, { includePositiveIds: true });
+      console.warn("[import-coverage] exact publication projection unavailable; audited ids held");
+    }
+  } else if (requireNativeCoverage) {
+    coverage = collectPublishedVideoIds(dataRoot, { includePositiveIds: true });
+  }
+  const decision = reconcileAuditedCoverage(state, imports, coverage, effective, now);
+  return { imports, decision, nativeCoverage: coverage };
+}
+
+function reconcileChannelSetlistImports(state, dataRoot = DATA_ROOT, now = NOW) {
+  const { imports } = reconcileChannelSetlistCoverage(state, dataRoot, now);
   state.channelSetlistImports = imports.map((entry) => ({ path: entry.path, ...entry.summary }));
   return imports;
 }
@@ -998,11 +1159,12 @@ function curatePublishedVideo(video, curationContext, reviewedRecoveries) {
   return { ...video, songs: publishedSongs };
 }
 
-function readDayVideos(dataRoot, channelSetlistImports = readChannelSetlistImports(dataRoot), curationContext = loadCurationContext()) {
+function readDayVideos(dataRoot, channelSetlistImports = readChannelSetlistImports(dataRoot), curationContext = loadCurationContext(), nativeCoverage = null, coverageInput = null) {
   const reviewedRecoveries = indexReviewedStaticRecoveries(curationContext);
   const daysRoot = path.join(dataRoot, "days");
-  const files = [];
-  if (fs.existsSync(daysRoot)) {
+  const files = coverageInput ? strictInputPaths(coverageInput, daysRoot, name =>
+    /^\d{4}-\d{2}-\d{2}\.json$/u.test(name) || /^\d{4}-\d{2}-\d{2}\/part-\d{4}\.json$/u.test(name)) : [];
+  if (!coverageInput && fs.existsSync(daysRoot)) {
     for (const name of fs.readdirSync(daysRoot).sort()) {
       const target = path.join(daysRoot, name);
       if (/^\d{4}-\d{2}-\d{2}\.json$/u.test(name) && fs.statSync(target).isFile()) files.push(target);
@@ -1013,7 +1175,18 @@ function readDayVideos(dataRoot, channelSetlistImports = readChannelSetlistImpor
   }
   const byVideoId = new Map();
   for (const file of files) {
-    for (const video of readJson(file).videos || []) {
+    const shard = coverageInput ? readCoverageJson(coverageInput, file) : readJson(file);
+    if (coverageInput && (!shard || !Array.isArray(shard.videos) || shard.videos.some(video =>
+      !video || typeof video.videoId !== "string" || !video.videoId || !Array.isArray(video.songs)))) {
+      throw new Error("incomplete coverage day schema: " + path.relative(dataRoot, file));
+    }
+    for (const video of shard.videos || []) {
+      if (nativeCoverage && video?.videoId) {
+        const id = String(video.videoId);
+        nativeCoverage.ids.add(id);
+        if (Array.isArray(video.songs) && video.songs.length) nativeCoverage.positiveIds.add(id);
+        if (!String(video.title || "").trim() || !String(video.channelName || "").trim()) nativeCoverage.metadataIncomplete.push(id);
+      }
       byVideoId.set(video.videoId, curatePublishedVideo(video, curationContext, reviewedRecoveries));
     }
   }
@@ -1102,10 +1275,14 @@ function writeJson(file, value, options = {}) {
       // A malformed file is simply rewritten.
     }
   }
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const temporary = `${file}.tmp`;
-  fs.writeFileSync(temporary, body, "utf8");
-  fs.renameSync(temporary, file);
+  const write = () => {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const temporary = `${file}.tmp`;
+    fs.writeFileSync(temporary, body, "utf8");
+    fs.renameSync(temporary, file);
+  };
+  if (options.coverageTransaction) options.coverageTransaction.recordWrite(path.resolve(file), body, write);
+  else write();
   return true;
 }
 
@@ -1133,6 +1310,12 @@ module.exports = {
   readChannelSetlistImports,
   readDayVideos,
   reconcileChannelSetlistImports,
+  reconcileChannelSetlistCoverage,
+  reconcileStrictCoverage,
+  openStrictCoverage,
+  readStrictState,
+  assertProjectionCurrent,
+  projectStaticPublication,
   filterRange,
   shanghaiCalendarStart,
   selectInspectionBatch,

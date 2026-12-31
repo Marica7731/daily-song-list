@@ -35,6 +35,7 @@ jobs:
       - name: Checkout bounded static inputs
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 2
           filter: blob:none
           sparse-checkout-cone-mode: false
@@ -53,6 +54,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      - name: Capture exact immutable writer parent
+        run: |
+          set -Eeuo pipefail
+          node scripts/static/publish-exact-parent.js capture
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]] || { echo "STATIC_PUSH_TRIGGER_PARENT_DRIFT" >&2; exit 75; }
+          fi
 
       - name: Require a green Check code gate for workflow fixes
         if: github.event_name == 'push'
@@ -133,6 +142,7 @@ jobs:
           DAILY_SONG_429_COOLDOWN_MS: "180000"
         run: |
           set -uo pipefail
+          source scripts/static/coverage-stage-runner.sh
           log_dir="data/static/v1/recovery"
           mkdir -p "$log_dir"
           log_file="$log_dir/repair-last-run.txt"
@@ -147,10 +157,14 @@ jobs:
               # Bound the collection itself: 60 videos x 3 retries x 20s plus 429 cooldowns can
               # exceed the 55 minute job timeout, which then kills the whole pass before it can
               # commit or queue a continuation. A killed update writes nothing, so state is safe.
-              if timeout --signal=TERM --kill-after=30s 1500 node scripts/static/repair-dropped.js && timeout --signal=TERM --kill-after=30s 1500 npm run static:update && npm run static:validate; then
+              if run_coverage_stage repair-advisory timeout --signal=TERM --kill-after=30s 1500 node scripts/static/repair-dropped.js && run_coverage_stage collector-staged timeout --signal=TERM --kill-after=30s 1500 npm run static:update && npm run static:validate; then
                 # Re-audit after the drain so the ledger and the continuation decision describe
                 # what is still missing, not what was missing before this pass started.
-                node scripts/static/repair-dropped.js || echo "STATIC_REPAIR_REAUDIT_FAILED pass=$pass" >&2
+                if ! run_coverage_diagnostic node scripts/static/repair-dropped.js; then
+                  echo "STATIC_REPAIR_REAUDIT_FAILED pass=$pass" >&2
+                  status=failed
+                  return 1
+                fi
                 remaining="$(read_dropped_count || true)"
                 if [[ ! "$remaining" =~ ^[0-9]+$ ]]; then
                   echo "STATIC_REPAIR_INVALID_DROPPED value=$remaining" >&2
@@ -175,111 +189,32 @@ jobs:
           }
           # Job logs need admin rights to read back, so the pass transcript is persisted into
           # the data tree and committed: the next failure is diagnosable from main alone.
-          run_passes > "$log_file" 2>&1 || true
+          run_passes > "$log_file" 2>&1 || status=failed
+          if [[ "$status" == ok ]]; then
+            if ! run_coverage_stage collector-final env STATIC_COVERAGE_FINALIZE_ONLY=1 timeout --signal=TERM --kill-after=30s 1500 npm run static:update >> "$log_file" 2>&1 || ! run_coverage_diagnostic node scripts/static/repair-dropped.js >> "$log_file" 2>&1 || ! npm run static:validate >> "$log_file" 2>&1; then
+              status=failed
+            fi
+          fi
           echo "STATIC_REPAIR_RUN_STATUS status=$status at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$log_file"
           cat "$log_file"
           echo "status=$status" >> "$GITHUB_OUTPUT"
+          [[ "$status" == ok ]] || { echo "STATIC_REPAIR_STAGE_HOLD_NO_PROMOTION" >&2; exit 75; }
 
       - name: Commit persistent data only
         id: commit
-        if: always()
+        if: success()
         run: |
           set -Eeuo pipefail
-          mapfile -t changed < <(git status --short --untracked-files=all | awk '{print $2}')
-          for path in "${changed[@]}"; do
-            [[ "$path" == data/static/v1/* ]] || {
-              echo "STATIC_REPAIR_UNEXPECTED_PATH path=$path" >&2
-              exit 71
-            }
-          done
-          if [[ ${#changed[@]} -eq 0 ]]; then
-            echo "updated=false" >> "$GITHUB_OUTPUT"
-            echo "days_changed=false" >> "$GITHUB_OUTPUT"
-            echo "STATIC_REPAIR_NO_CHANGES"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- data/static/v1
-          if git diff --cached --name-only | grep -qE '^data/static/v1/days/'; then
-            echo "days_changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "days_changed=false" >> "$GITHUB_OUTPUT"
-          fi
-          git commit -m "data: repair dropped static videos"
-          for publish_attempt in 1 2 3 4 5 6; do
-            if ! git fetch --deepen=50 origin main; then
-              echo "STATIC_REPAIR_FETCH_RETRY attempt=$publish_attempt" >&2
-              sleep 2
-              continue
-            fi
-            if ! git rebase origin/main; then
-              mapfile -t conflicts < <(git diff --name-only --diff-filter=U)
-              unsafe_conflict=""
-              for path in "${conflicts[@]}"; do
-                case "$path" in
-                  data/static/v1/entities/*|data/static/v1/rankings/*|data/static/v1/search/*|data/static/v1/sources/*|data/static/v1/meta.json|data/static/v1/quality-audit.json|data/static/v1/quality-review.json)
-                    git checkout --ours -- "$path"
-                    git add -- "$path"
-                    ;;
-                  *)
-                    unsafe_conflict="$path"
-                    break
-                    ;;
-                esac
-              done
-              if [[ -n "$unsafe_conflict" ]]; then
-                git rebase --abort >/dev/null 2>&1 || true
-                echo "STATIC_REPAIR_REBASE_UNSAFE_CONFLICT path=$unsafe_conflict attempt=$publish_attempt" >&2
-              elif ! GIT_EDITOR=true git rebase --continue; then
-                git rebase --abort >/dev/null 2>&1 || true
-                echo "STATIC_REPAIR_REBASE_CONTINUE_FAILED attempt=$publish_attempt" >&2
-              else
-                echo "STATIC_REPAIR_REBASE_DERIVED_RESOLVED count=${#conflicts[@]} attempt=$publish_attempt"
-                node scripts/static/rebuild-only.js
-                npm run static:validate
-                git add -A -- data/static/v1
-                if ! git diff --cached --quiet; then
-                  git commit --amend --no-edit
-                fi
-                continue
-              fi
-              if [[ $publish_attempt -eq 6 ]]; then
-                echo "STATIC_REPAIR_REBASE_EXHAUSTED" >&2
-                exit 75
-              fi
-              sleep 2
-              continue
-            fi
-            node scripts/static/rebuild-only.js
-            npm run static:validate
-            git add -A -- data/static/v1
-            if ! git diff --cached --quiet; then
-              git commit --amend --no-edit
-            fi
-            mapfile -t committed < <(git diff --name-only origin/main HEAD)
-            for path in "${committed[@]}"; do
-              [[ "$path" == data/static/v1/* ]] || {
-                echo "STATIC_REPAIR_REBASE_UNEXPECTED_PATH path=$path" >&2
-                exit 73
-              }
-            done
-            [[ ${#committed[@]} -gt 0 ]] || {
-              echo "STATIC_REPAIR_REBASE_EMPTY" >&2
-              exit 74
-            }
-            if git push origin HEAD:main; then
-              echo "updated=true" >> "$GITHUB_OUTPUT"
-              echo "STATIC_REPAIR_PUSHED commit=$(git rev-parse HEAD) attempts=$publish_attempt"
-              break
-            fi
-            if [[ $publish_attempt -eq 6 ]]; then
-              echo "STATIC_REPAIR_PUSH_RACE_EXHAUSTED" >&2
-              exit 75
-            fi
-            echo "STATIC_REPAIR_PUSH_RACE retry=$publish_attempt"
-            sleep 2
-          done
+          node scripts/static/publish-exact-parent.js promote repair "data: repair dropped static videos"
+
+      - name: Preserve repair transcript without publishing partial state
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-repair-transcript-${{ github.run_id }}-${{ github.run_attempt }}
+          path: data/static/v1/recovery/repair-last-run.txt
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Publish evidence
         if: always()
@@ -322,7 +257,7 @@ jobs:
         run: gh workflow run deploy-pages.yml --ref main
 
       - name: Queue immediate continuation while videos remain dropped
-        if: always()
+        if: success()
         env:
           GH_TOKEN: ${{ github.token }}
           SEED_LIMIT: ${{ steps.limits.outputs.seed_limit }}
@@ -377,6 +312,8 @@ jobs:
           if (( pending > STATIC_PENDING_PRIORITY_THRESHOLD )); then
             echo "STATIC_REPAIR_PRIORITY_HANDOFF_STATIC pending=$pending threshold=$STATIC_PENDING_PRIORITY_THRESHOLD dropped=$remaining"
             for dispatch_attempt in 1 2 3; do
+              source scripts/static/coverage-writer-queue.sh
+              guard_writer_continuation
               if gh workflow run static-update.yml --ref main; then
                 echo "STATIC_REPAIR_PRIORITY_HANDOFF_DISPATCHED attempt=$dispatch_attempt"
                 exit 0
@@ -461,6 +398,8 @@ jobs:
           if (( pending > 0 )); then
             echo "STATIC_REPAIR_HANDOFF_STATIC pending=$pending dropped=$remaining"
             for dispatch_attempt in 1 2 3; do
+              source scripts/static/coverage-writer-queue.sh
+              guard_writer_continuation
               if gh workflow run static-update.yml --ref main; then
                 echo "STATIC_REPAIR_HANDOFF_DISPATCHED attempt=$dispatch_attempt"
                 exit 0
@@ -474,6 +413,8 @@ jobs:
           fi
           echo "STATIC_REPAIR_CONTINUE dropped=$remaining seed_limit=$SEED_LIMIT status=$REPAIR_STATUS days_changed=${DAYS_CHANGED:-unknown}"
           for dispatch_attempt in 1 2 3; do
+            source scripts/static/coverage-writer-queue.sh
+            guard_writer_continuation
             if gh workflow run static-repair-dropped.yml --ref main -f seed_limit="$SEED_LIMIT" -f passes=1; then
               echo "STATIC_REPAIR_CONTINUE_DISPATCHED attempt=$dispatch_attempt"
               exit 0

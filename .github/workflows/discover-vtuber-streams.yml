@@ -62,7 +62,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: vtuber-streams-discovery-${{ inputs.channel_slug || github.run_id }}
+  group: daily-song-list-static-update
   cancel-in-progress: false
 
 jobs:
@@ -93,6 +93,7 @@ jobs:
       - name: Checkout bounded source inputs
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 1
           filter: blob:none
           sparse-checkout-cone-mode: false
@@ -102,11 +103,23 @@ jobs:
             /assets/**
             /config/**
             /scripts/**
+            /data/static/v1/state.json
 
       - name: Use Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      - name: Capture exact original parent before computation
+        run: |
+          set -Eeuo pipefail
+          node scripts/static/publish-exact-parent.js capture
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]] || {
+              echo "STATIC_PARENT_TRIGGER_DRIFT" >&2
+              exit 75
+            }
+          fi
 
       - name: Configure Node runtime
         shell: bash
@@ -217,7 +230,7 @@ jobs:
             --max-channel-pages "$MAX_CHANNEL_PAGES"
             --max-candidates "$MAX_VIDEOS"
             --max-inspect "$MAX_INSPECT"
-            --source-commit "$GITHUB_SHA"
+            --source-commit "$STATIC_COVERAGE_PARENT_HEAD"
             --request-timeout-ms 15000
             --request-interval-ms 5000
             --request-jitter-ms 2500
@@ -421,7 +434,7 @@ jobs:
             --input-dir "$OUTPUT_ROOT" \
             --output "$import_path" \
             --run-id "$GITHUB_RUN_ID" \
-            --source-commit "$GITHUB_SHA" \
+            --source-commit "$STATIC_COVERAGE_PARENT_HEAD" \
             --channel-id "$CHANNEL_ID" \
             --channel-handle "$CHANNEL_HANDLE" \
             --channel-url "$CHANNEL_URL"
@@ -456,6 +469,7 @@ jobs:
           git add --sparse -- "$import_path"
           changed="$(git diff --cached --name-only)"
           if [ -z "$changed" ]; then
+            node scripts/static/publish-exact-parent.js assert-noop
             echo "VTUBER_IMPORT_UNCHANGED path=$import_path"
             exit 0
           fi
@@ -464,24 +478,7 @@ jobs:
             exit 78
           }
           git commit -m "data: publish $CHANNEL_SLUG channel setlists"
-          for attempt in 1 2 3; do
-            git fetch --no-tags --depth=50 origin main
-            if git rebase origin/main; then
-              break
-            fi
-            git rebase --abort 2>/dev/null || true
-            if [ "$attempt" -eq 3 ]; then
-              echo "VTUBER_IMPORT_REBASE_FAILED attempt=$attempt" >&2
-              exit 78
-            fi
-            sleep 5
-          done
-          changed="$(git diff --name-only origin/main..HEAD)"
-          [ "$changed" = "$expected" ] || {
-            echo "VTUBER_IMPORT_SCOPE_CHANGED_AFTER_REBASE $changed" >&2
-            exit 78
-          }
-          git push origin HEAD:main
+          node scripts/static/publish-exact-parent.js publish-committed discover
           echo "VTUBER_IMPORT_PUSHED path=$import_path"
 
       - name: Upload bounded streams artifact
