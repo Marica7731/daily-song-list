@@ -1,27 +1,17 @@
-STATIC_REPAIR_PASS_BEGIN pass=1/1 at=2026-12-31T16:48:52Z
-[static-repair] processed=50484 published=37889 unpublished=12595 retryPool=40483 repairable=40483 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=382 [static-repair] retryDue=39919 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
+STATIC_REPAIR_PASS_BEGIN pass=1/1 at=2026-12-31T17:03:36Z
+[static-repair] processed=50492 published=37897 unpublished=12595 retryPool=40495 repairable=40495 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=329 [static-repair] retryDue=39898 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
 
 > daily-song-list@1.0.0 static:update
 > node scripts/static/collect-and-build.js
 
-[mygit:success] snapshots=1/1 rawItems=592 items=592 errors=0
-[static-update] inspection_eligible=324 cooling=0 unqueued_retry_due=27031 selected=10
-[static-update] video=jrIMIRCqpxE result=selected songs=12
-[static-update] video=ufkBkn7dTm4 result=no_timestamp_candidates songs=0
-[static-update] video=jJAP3c8vaaQ result=no_usable_song_source songs=0
-[static-update] video=8GF7AIwf9NY result=no_timestamp_candidates songs=0
-[static-update] video=Iy5-QpB01Bk result=no_timestamp_candidates songs=0
-[static-update] video=jRCHrQq2WnM result=selected songs=29
-[static-update] video=I5MYnbAXtTY result=no_usable_song_source songs=0
-[static-update] video=s9SJU6sDF5M result=no_timestamp_candidates songs=0
-[static-update] video=FEzNiSSQjXI result=selected songs=7
-[static-update] video=R6wvF-xnKmU result=no_timestamp_candidates songs=0
-[static-update] snapshot=20261231T163459Z processed=10/10 pending=314 videos=33318 songs=427713
+[mygit:success] snapshots=1/1 rawItems=596 items=596 errors=0
+[static-update] inspection_eligible=280 cooling=0 unqueued_retry_due=27041 selected=0
+[static-update] snapshot=20261231T164459Z processed=0/0 pending=280 videos=33323 songs=427768
 
 > daily-song-list@1.0.0 static:validate
 > node scripts/static/validate-static.js
 
-STATIC_DATA_OK videos=33318 songs=427713 processed=50487 pending=314
-[static-repair] processed=50487 published=37892 unpublished=12595 retryPool=40485 repairable=40485 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=374 [static-repair] retryDue=39920 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
-STATIC_REPAIR_PASS_END pass=1 dropped=39920
-STATIC_REPAIR_RUN_STATUS status=ok at=2026-12-31T16:52:53Z
+STATIC_DATA_OK videos=33323 songs=427768 processed=50492 pending=280
+[static-repair] processed=50492 published=37897 unpublished=12595 retryPool=40495 repairable=40495 abandoned=0 priority=0 noSongSchema=2 unreadable=0 seeded=60 queue=340 [static-repair] retryDue=39905 retryLadder=0,15,45,120,300,720,1440,2880,5760,8640,10080min
+STATIC_REPAIR_PASS_END pass=1 dropped=39905
+STATIC_REPAIR_RUN_STATUS status=ok at=2026-12-31T17:07:26Z
