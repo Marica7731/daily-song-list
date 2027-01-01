@@ -27,6 +27,7 @@ const {
   nextEligibleMs: retryEligibleMs,
   retryLadderMinutes,
 } = require("./no-song-retry");
+const { readChannelSetlistImports } = require("./collect-and-build");
 const ROOT = path.resolve(__dirname, "../..");
 const DATA_ROOT = path.resolve(process.env.STATIC_DATA_ROOT || path.join(ROOT, "data/static/v1"));
 const NOW = new Date(process.env.STATIC_NOW || Date.now());
@@ -66,6 +67,11 @@ function main() {
     writeJson(statePath, state);
   }
   const { ids: published, metadataIncomplete, unreadable } = collectPublishedVideoIds(DATA_ROOT);
+  // Share the publisher’s validated view of reviewed imports. An audit with no
+  // songs remains eligible; an imported setlist must not consume repair slots.
+  const imports = readChannelSetlistImports(DATA_ROOT);
+  const imported = new Set(imports.flatMap((entry) => entry.videos.map((video) => video.videoId)));
+
   const processed = [...new Set(state.processedVideoIds || [])].sort();
   const noSongAttempts = state.noSongAttempts || {};
   const queuedVideoIds = new Set((state.queue || []).map((entry) => entry.videoId));
@@ -78,7 +84,8 @@ function main() {
   // The retry pool is the union of every recorded zero-song verdict and the legacy terminal set
   // (ids the old code marked processed even though they never reached a day shard). Nothing in
   // it is ever retired; the ladder only spaces the next attempt out.
-  const retryPool = [...new Set([...dropped, ...Object.keys(noSongAttempts)])].sort();
+  const retryPool = [...new Set([...dropped, ...Object.keys(noSongAttempts)])]
+    .filter((videoId) => !imported.has(videoId)).sort();
   const nextEligibleMs = (videoId) => retryEligibleMs(noSongAttempts[videoId], videoId, RETRY_LADDER_MINUTES);
   // A reported id is retried immediately: it skips the cooldown entirely.
   const noSongRetryDue = (videoId) =>
@@ -116,7 +123,8 @@ function main() {
   writeJson(LEDGER_PATH, ledger);
 
   let seeded = 0;
-  const queuedRepairCount = (state.queue || []).filter((entry) => entry.sourceGroup === REPAIR_SOURCE_GROUP).length;
+  const queuedRepairCount = (state.queue || []).filter((entry) =>
+    entry.sourceGroup === REPAIR_SOURCE_GROUP && !imported.has(entry.videoId)).length;
   const seedBudget = SEED_LIMIT > 0 ? Math.max(0, Math.min(SEED_LIMIT, QUEUE_CAP - queuedRepairCount)) : 0;
   if (SEED_LIMIT > 0 && seedBudget === 0) {
     console.log(`[static-repair] queue window full queuedRepair=${queuedRepairCount} cap=${QUEUE_CAP}`);

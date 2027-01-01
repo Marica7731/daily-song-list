@@ -938,12 +938,14 @@ function readChannelSetlistImports(dataRoot = DATA_ROOT) {
 
 function reconcileChannelSetlistImports(state, dataRoot = DATA_ROOT) {
   const imports = readChannelSetlistImports(dataRoot);
-  const audited = new Set(imports.flatMap((entry) => entry.auditedVideoIds));
-  if (audited.size) {
-    state.processedVideoIds = [...new Set([...(state.processedVideoIds || []), ...audited])].sort();
-    state.queue = (state.queue || []).filter((candidate) => !audited.has(String(candidate?.videoId || "")));
+  // An audit can be complete without finding a setlist. Only successful imports
+  // own publication and supersede a queued inspection or its retry cooldown.
+  const imported = new Set(imports.flatMap((entry) => entry.videos.map((video) => video.videoId)));
+  if (imported.size) {
+    state.processedVideoIds = [...new Set([...(state.processedVideoIds || []), ...imported])].sort();
+    state.queue = (state.queue || []).filter((candidate) => !imported.has(String(candidate?.videoId || "")));
     state.noSongAttempts = { ...(state.noSongAttempts || {}) };
-    for (const videoId of audited) delete state.noSongAttempts[videoId];
+    for (const videoId of imported) delete state.noSongAttempts[videoId];
   }
   state.channelSetlistImports = imports.map((entry) => ({ path: entry.path, ...entry.summary }));
   return imports;
