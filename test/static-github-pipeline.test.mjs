@@ -10,6 +10,7 @@ const require = createRequire(import.meta.url);
 const validatorPath = path.resolve("scripts/static/validate-static.js");
 const { HISTORY_GAP, REPAIR_SOURCE_GROUP, buildStaticSite, canonicalizeStaticSong, enqueueSnapshot, filterRange, hashId, initialState, persistCompleted, readChannelSetlistImports, reconcileChannelSetlistImports, selectInspectionBatch } = require("../scripts/static/collect-and-build.js");
 const { buildChannelSetlists } = require("../scripts/static/export-channel-setlists.js");
+const { inspectionEligibility } = require("../scripts/static/no-song-retry.js");
 const { computeHistoryGaps, gitBlobSha1, importLegacyDocument, migrateRecoveryState, recoveryBudgetExpired, rejectIncompleteSource, snapshotCoverage, verifySourceBytes } = require("../scripts/static/recover-history.js");
 const { compareSearchResults, matchSearchItems, searchScore } = require("../assets/static-search-utils.js");
 
@@ -1456,7 +1457,7 @@ test("channel discovery resumes its checkpoint before another bounded inspection
   assert.doesNotMatch(workflow, /git add -- "data\/static\/v1\/days/u);
 });
 
-test("verified channel setlist imports enter generated shards and clear audited candidates", () => {
+test("verified channel setlist imports enter generated shards; only positive coverage retires candidates", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "static-channel-setlist-import-"));
   try {
     const dataRoot = path.join(root, "data/static/v1");
@@ -1512,23 +1513,37 @@ test("verified channel setlist imports enter generated shards and clear audited 
     fs.writeFileSync(oldPath, oldBytes);
 
     const state = initialState(now);
-    state.processedVideoIds = ["DDDDDDDDDDD"];
+    // A legacy audit incorrectly considered the zero-song candidate permanently processed.
+    state.processedVideoIds = ["BBBBBBBBBBB", "DDDDDDDDDDD"];
     state.queue = [
       { videoId: "AAAAAAAAAAA" },
       { videoId: "BBBBBBBBBBB" },
       { videoId: "CCCCCCCCCCC" },
     ];
-    state.noSongAttempts = { AAAAAAAAAAA: 1, BBBBBBBBBBB: 2 };
-    const imports = reconcileChannelSetlistImports(state, dataRoot);
+    const emptyRetry = { attempts: 2, firstSeenAt: "2026-10-04T12:00:00.000Z", lastAttemptAt: "2026-10-05T12:00:00.000Z", lastResult: "no_timestamp_candidates" };
+    state.noSongAttempts = {
+      AAAAAAAAAAA: { attempts: 1, lastAttemptAt: now.toISOString() },
+      BBBBBBBBBBB: { ...emptyRetry },
+    };
+    const imports = reconcileChannelSetlistImports(state, dataRoot, now);
     assert.equal(imports.length, 1);
-    assert.deepEqual(state.queue.map((item) => item.videoId), ["CCCCCCCCCCC"]);
-    assert.deepEqual(state.processedVideoIds, ["AAAAAAAAAAA", "BBBBBBBBBBB", "DDDDDDDDDDD"]);
-    assert.deepEqual(state.noSongAttempts, {});
+    assert.deepEqual(state.queue.map((item) => item.videoId), ["BBBBBBBBBBB", "CCCCCCCCCCC"]);
+    assert.deepEqual(state.processedVideoIds, ["AAAAAAAAAAA", "DDDDDDDDDDD"]);
+    assert.deepEqual(state.noSongAttempts, { BBBBBBBBBBB: emptyRetry });
+    assert.deepEqual(inspectionEligibility(state, now.getTime()).readyQueue.map((item) => item.videoId), ["BBBBBBBBBBB", "CCCCCCCCCCC"]);
     assert.equal(state.channelSetlistImports[0].candidateCount, 2);
+
+    // Reading the same audit again is not another attempt and must not erase the due retry.
+    const afterReconcile = structuredClone(state);
+    reconcileChannelSetlistImports(state, dataRoot, now);
+    assert.deepEqual(state, afterReconcile);
 
     const meta = buildStaticSite(dataRoot, state, now, { channelSetlistImports: imports, pageSize: 50, maxShardBytes: 4000000 });
     assert.equal(meta.channelSetlistImports[0].candidateCount, 2);
     assert.equal(meta.channelSetlistImports[0].occurrenceCount, 2);
+    assert.equal(meta.noSongRetryPoolCount, 1);
+    assert.equal(meta.pendingVideoCount, 2);
+    assert.equal(fs.existsSync(path.join(dataRoot, "sources/BB/BBBBBBBBBBB.json")), false);
     const source = JSON.parse(fs.readFileSync(path.join(dataRoot, "sources/AA/AAAAAAAAAAA.json"), "utf8"));
     assert.deepEqual(source.songs.map((song) => song.title), ["Song A", "Song B"]);
     assert.equal(source.publishedAt, importedVideo.publishedAt);
