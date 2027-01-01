@@ -258,7 +258,8 @@ function render(items) {
       link.href = watchUrl(source);
       link.target = "_blank";
       link.rel = "noreferrer";
-      const time = source.time || formatSeconds(source.seconds);
+      const time = clockText(source, formatSeconds(source.seconds));
+      if (isClockUnresolved(source)) link.title = "时间待核实；仅打开视频";
       link.innerHTML = `<span>${escapeText(source.channelName || "YouTube")}</span>${time ? `<b>${escapeText(time)}</b>` : ""}`;
       sourceCell.append(link);
     }
@@ -285,9 +286,30 @@ function uniqueVideoPreviews(items) {
   return items.filter((item) => item?.videoId && !seen.has(item.videoId) && seen.add(item.videoId));
 }
 
+function isClockUnresolved(entry) {
+  return entry?.clockStatus === "unresolved";
+}
+function clockText(entry, fallback = "") {
+  return isClockUnresolved(entry) ? "时间待核实" : (entry?.time || fallback);
+}
+function sourceDetailHtml(source) {
+  const videoUrl = source.watchUrl || watchUrl({ videoId: source.videoId });
+  // Unknown clocks are not song jump links. Keep an independent video link, and
+  // preserve stable relative order within verified and unresolved rows.
+  const all = source.songs || [];
+  const rows = [...all.filter((song) => !isClockUnresolved(song)), ...all.filter(isClockUnresolved)];
+  const songs = rows.map((song) => {
+    const copy = escapeText([clockText(song), song.title, song.artist].filter(Boolean).join(" · "));
+    if (isClockUnresolved(song)) return `<span class="source-clock-pending-row">${copy}</span>`;
+    const url = `${videoUrl}${Number(song.seconds || 0) > 0 ? `&t=${Math.floor(Number(song.seconds))}s` : ""}`;
+    return `<a href="${escapeAttr(url)}" target="_blank" rel="noreferrer">${copy}</a>`;
+  }).join("");
+  return `<button class="detail-back" type="button">← 返回来源</button><h2>${escapeText(source.title || "完整歌单")}</h2><p>${escapeText(source.channelName || "")} · ${escapeText(source.publishedAt?.slice(0,10) || "")}</p>${all.some(isClockUnresolved) ? `<a href="${escapeAttr(watchUrl({ videoId: source.videoId }))}" target="_blank" rel="noreferrer">打开视频</a>` : ""}<div class="source-song-list">${songs}</div>`;
+}
+
 function watchUrl(entry) {
   const base = `https://www.youtube.com/watch?v=${encodeURIComponent(entry.videoId || "")}`;
-  return Number(entry.seconds || 0) > 0 ? `${base}&t=${Math.floor(Number(entry.seconds))}s` : base;
+  return !isClockUnresolved(entry) && Number(entry.seconds || 0) > 0 ? `${base}&t=${Math.floor(Number(entry.seconds))}s` : base;
 }
 
 function formatSeconds(value) {
@@ -369,7 +391,7 @@ function renderDetailList(item, payload, sorted, limit) {
   const videoCount = new Set(sorted.map((entry) => entry.videoId)).size;
   const occurrences = visible.map((entry) => {
     const watch = watchUrl(entry);
-    return `<article class="occurrence"><a class="occurrence-thumb" href="${escapeAttr(watch)}" target="_blank" rel="noreferrer"><img src="${escapeAttr(entry.thumbnailUrl)}" alt="" loading="lazy" decoding="async"></a><div class="occurrence-body"><a class="occurrence-title" href="${escapeAttr(watch)}" target="_blank" rel="noreferrer">${escapeText(entry.videoTitle || "YouTube 视频")}</a><div class="occurrence-meta">${escapeText(entry.channelName || "未知频道")} · ${escapeText(entry.publishedAt?.slice(0,10) || "")}</div><div class="occurrence-song">${escapeText([entry.songTitle || payload.name, entry.artist || payload.secondary, entry.time].filter(Boolean).join(" · "))}</div><div class="occurrence-actions"><a href="${escapeAttr(watch)}" target="_blank" rel="noreferrer">${escapeText(entry.time || "打开 YouTube")}</a>${entry.sourcePath ? `<button type="button" data-source="${escapeAttr(entry.sourcePath)}">完整歌单</button>` : ""}</div></div></article>`;
+    return `<article class="occurrence"><a class="occurrence-thumb" href="${escapeAttr(watch)}" target="_blank" rel="noreferrer"><img src="${escapeAttr(entry.thumbnailUrl)}" alt="" loading="lazy" decoding="async"></a><div class="occurrence-body"><a class="occurrence-title" href="${escapeAttr(watch)}" target="_blank" rel="noreferrer">${escapeText(entry.videoTitle || "YouTube 视频")}</a><div class="occurrence-meta">${escapeText(entry.channelName || "未知频道")} · ${escapeText(entry.publishedAt?.slice(0,10) || "")}</div><div class="occurrence-song">${escapeText([entry.songTitle || payload.name, entry.artist || payload.secondary, clockText(entry)].filter(Boolean).join(" · "))}</div><div class="occurrence-actions">${isClockUnresolved(entry) ? `<span class="clock-pending-label">时间待核实</span>` : `<a href="${escapeAttr(watch)}" target="_blank" rel="noreferrer">${escapeText(entry.time || "打开 YouTube")}</a>`}${entry.sourcePath ? `<button type="button" data-source="${escapeAttr(entry.sourcePath)}">完整歌单</button>` : ""}</div></div></article>`;
   }).join("");
   const more = limit < sorted.length ? `<button class="load-more" type="button">显示全部 ${sorted.length.toLocaleString("zh-CN")} 条来源</button>` : "";
   el["detail-body"].innerHTML = `<div class="detail-title-row"><div><h2>${escapeText(payload.name)}</h2>${payload.secondary ? `<p>${escapeText(payload.secondary)}</p>` : ""}</div><strong>${sorted.length.toLocaleString("zh-CN")} 次 · ${videoCount.toLocaleString("zh-CN")} 个视频</strong></div>${occurrences || "<p>当前范围暂无来源。</p>"}${more}`;
@@ -377,7 +399,7 @@ function renderDetailList(item, payload, sorted, limit) {
   if (loadMore) loadMore.addEventListener("click", () => renderGroupedDetailList(item, payload, sorted, sorted.length));
   el["detail-body"].querySelectorAll("[data-source]").forEach((button) => button.addEventListener("click", async () => {
     const source = await json(button.dataset.source);
-    el["detail-body"].innerHTML = `<button class="detail-back" type="button">← 返回来源</button><h2>${escapeText(source.title || "完整歌单")}</h2><p>${escapeText(source.channelName || "")} · ${escapeText(source.publishedAt?.slice(0,10) || "")}</p><div class="source-song-list">${(source.songs || []).map((song) => { const url = `${source.watchUrl || `https://www.youtube.com/watch?v=${encodeURIComponent(source.videoId || "")}`}${Number(song.seconds || 0) > 0 ? `&t=${Math.floor(Number(song.seconds))}s` : ""}`; return `<a href="${escapeAttr(url)}" target="_blank" rel="noreferrer">${escapeText([song.time,song.title,song.artist].filter(Boolean).join(" · "))}</a>`; }).join("")}</div>`;
+    el["detail-body"].innerHTML = sourceDetailHtml(source);
     el["detail-body"].querySelector(".detail-back").addEventListener("click", () => renderGroupedDetailList(item, payload, sorted, limit));
   }));
 }
@@ -465,11 +487,15 @@ function renderGroupedDetailList(item, payload, sorted, limit) {
   const occurrences = groups.map((group) => {
     const first = group[0];
     const videoUrl = first.videoId ? `https://www.youtube.com/watch?v=${encodeURIComponent(first.videoId)}` : watchUrl(first);
-    const songs = group.map((entry) => {
+    const orderedSongs = [...group.filter((entry) => !isClockUnresolved(entry)), ...group.filter(isClockUnresolved)];
+    const songs = orderedSongs.map((entry) => {
       const watch = watchUrl(entry);
       const songTitle = entry.songTitle || payload.name || "未命名歌曲";
       const artist = entry.artist || payload.secondary || "";
-      return `<li class="occurrence-song-row"><a href="${escapeAttr(watch)}" target="_blank" rel="noreferrer"><time>${escapeText(entry.time || "--:--")}</time><span class="song-copy"><strong>${escapeText(songTitle)}</strong>${artist ? `<small>${escapeText(artist)}</small>` : ""}</span></a></li>`;
+      const content = `<time>${escapeText(clockText(entry, "--:--"))}</time><span class="song-copy"><strong>${escapeText(songTitle)}</strong>${artist ? `<small>${escapeText(artist)}</small>` : ""}</span>`;
+      return isClockUnresolved(entry)
+        ? `<li class="occurrence-song-row"><div class="song-clock-pending">${content}</div></li>`
+        : `<li class="occurrence-song-row"><a href="${escapeAttr(watch)}" target="_blank" rel="noreferrer">${content}</a></li>`;
     }).join("");
     const sourceButton = first.sourcePath ? `<button type="button" data-source="${escapeAttr(first.sourcePath)}">完整歌单</button>` : "";
     return `<section class="occurrence-group"><div class="occurrence-video"><a class="occurrence-thumb" href="${escapeAttr(videoUrl)}" target="_blank" rel="noreferrer"><img src="${escapeAttr(first.thumbnailUrl)}" alt="" loading="lazy" decoding="async"></a><div class="occurrence-video-body"><a class="occurrence-title" href="${escapeAttr(videoUrl)}" target="_blank" rel="noreferrer">${escapeText(first.videoTitle || "YouTube 视频")}</a><div class="occurrence-meta">${escapeText(first.channelName || "未知频道")} · ${escapeText(first.publishedAt?.slice(0,10) || "")} · ${group.length.toLocaleString("zh-CN")} 首</div><div class="occurrence-actions"><a href="${escapeAttr(videoUrl)}" target="_blank" rel="noreferrer">打开视频</a>${sourceButton}</div></div></div><ol class="occurrence-songs">${songs}</ol></section>`;
@@ -485,7 +511,7 @@ function renderGroupedDetailList(item, payload, sorted, limit) {
   if (loadMore) loadMore.addEventListener("click", () => renderGroupedDetailList(item, payload, sorted, sorted.length));
   el["detail-body"].querySelectorAll("[data-source]").forEach((button) => button.addEventListener("click", async () => {
     const source = await json(button.dataset.source);
-    el["detail-body"].innerHTML = `<button class="detail-back" type="button">← 返回来源</button><h2>${escapeText(source.title || "完整歌单")}</h2><p>${escapeText(source.channelName || "")} · ${escapeText(source.publishedAt?.slice(0,10) || "")}</p><div class="source-song-list">${(source.songs || []).map((song) => { const url = `${source.watchUrl || `https://www.youtube.com/watch?v=${encodeURIComponent(source.videoId || "")}`}${Number(song.seconds || 0) > 0 ? `&t=${Math.floor(Number(song.seconds))}s` : ""}`; return `<a href="${escapeAttr(url)}" target="_blank" rel="noreferrer">${escapeText([song.time,song.title,song.artist].filter(Boolean).join(" · "))}</a>`; }).join("")}</div>`;
+    el["detail-body"].innerHTML = sourceDetailHtml(source);
     el["detail-body"].querySelector(".detail-back").addEventListener("click", () => renderGroupedDetailList(item, payload, sorted, limit));
   }));
 }
