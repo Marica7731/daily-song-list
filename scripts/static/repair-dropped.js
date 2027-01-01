@@ -22,6 +22,9 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { readChannelSetlistImports, summarizeChannelSetlistCoverage, collectRawDayVideoIds } = require("./channel-setlist-imports");
+const { normalizeOverrides, validateCurationOverrides, hashNormalizedText } = require("../curation");
+const { createBlockedSourceMatcher, loadEffectiveBlocklist } = require("../blocked-vtuber-utils");
 const {
   isRetryDue,
   nextEligibleMs: retryEligibleMs,
@@ -42,6 +45,7 @@ const RETRY_LADDER_MINUTES = retryLadderMinutes();
 const LEDGER_PATH = path.join(DATA_ROOT, "recovery", "dropped-videos.json");
 const PRIORITY_PATH = path.join(DATA_ROOT, "recovery", "priority-ids.json");
 const REPAIR_SOURCE_GROUP = "static_repair";
+const PENDING_PRIORITY_THRESHOLD = 500;
 // Bump whenever the song parser gains a source field it could not read before. Retry
 // counters were produced by the old parser, so a zero-song verdict from a lower schema
 // says nothing about the video and must not be able to spend the budget or go terminal.
@@ -60,12 +64,15 @@ function main() {
   assertOwnedRoot(DATA_ROOT);
   const statePath = path.join(DATA_ROOT, "state.json");
   const state = readJsonIfExists(statePath) || { processedVideoIds: [], queue: [] };
+  // Validate the complete imported ownership registry before changing state.
+  const priorityIds = readPriorityIds();
+  const { ids: published, metadataIncomplete, unreadable, priorityRaw, importPositiveIds, importAuditedIds, importNegativeAbsentRawIds } =
+    collectPublishedVideoIds(DATA_ROOT, priorityIds);
   if (Number(state.noSongAttemptsSchema || 0) !== NO_SONG_ATTEMPTS_SCHEMA) {
     state.noSongAttempts = {};
     state.noSongAttemptsSchema = NO_SONG_ATTEMPTS_SCHEMA;
     writeJson(statePath, state);
   }
-  const { ids: published, metadataIncomplete, unreadable } = collectPublishedVideoIds(DATA_ROOT);
   const processed = [...new Set(state.processedVideoIds || [])].sort();
   const noSongAttempts = state.noSongAttempts || {};
   const queuedVideoIds = new Set((state.queue || []).map((entry) => entry.videoId));
@@ -73,12 +80,52 @@ function main() {
   const dropped = processed.filter((videoId) => !published.has(videoId));
   const attemptsFor = (videoId) => Number(noSongAttempts[videoId]?.attempts || 0);
   const nowMs = NOW.getTime();
-  const priorityIds = readPriorityIds();
-  const prioritySet = new Set(priorityIds);
+  // A raw immutable day record can exist solely because a known non-song was
+  // previously mistaken for a setlist. Only explicit reported IDs, with every
+  // raw row exactly bound to a reviewed chapter drop, qualify for this recovery.
+  // Fail closed if the raw-day scan was incomplete.
+  let reviewedZeroConfirmedIds = [];
+  let reviewedZeroAuditDeferred = Boolean(unreadable.length);
+  if (!unreadable.length) {
+    try {
+      reviewedZeroConfirmedIds = collectReviewedZeroPriorityIds(priorityIds, priorityRaw, processed, importAuditedIds);
+    } catch (error) {
+      // This optional recovery must not stop ordinary backlog repair just
+      // because its source proof or imported ownership could not be checked.
+      reviewedZeroAuditDeferred = true;
+      console.warn(`[static-repair] reviewed-zero audit deferred: ${error.message}`);
+    }
+  }
+  const processedSet = new Set(processed);
+  const rawPriorityPending = new Set(priorityIds.filter((id) =>
+    processedSet.has(id) && priorityRaw.has(id) && !metadataIncomplete.includes(id) && !importPositiveIds.has(id)));
+  const ownedRepairEntry = (id) => {
+    const matches = (state.queue || []).filter((entry) => entry.videoId === id);
+    if (matches.length !== 1) return false;
+    const [entry] = matches;
+    return entry.sourceGroup === REPAIR_SOURCE_GROUP &&
+      entry.snapshotId?.startsWith("repair-") &&
+      entry.sourceUrl === `https://www.youtube.com/watch?v=${id}` &&
+      Array.isArray(entry.sourceGroups) && entry.sourceGroups.length === 1 &&
+      entry.sourceGroups[0] === REPAIR_SOURCE_GROUP;
+  };
+  // A conflicting live queue or spent retry is not owned by this one-shot
+  // correction. In particular, do not let the explicit request bypass cooldown
+  // repeatedly after a separate native inspection returned zero.
+  const reviewedZeroConflicts = new Set([...rawPriorityPending].filter((id) =>
+    Object.prototype.hasOwnProperty.call(noSongAttempts, id) ||
+    (queuedVideoIds.has(id) && !ownedRepairEntry(id))));
+  const reviewedZeroIds = reviewedZeroConfirmedIds.filter((id) => !reviewedZeroConflicts.has(id));
+  const reviewedZeroSet = new Set(reviewedZeroIds);
+  const prioritySet = new Set(priorityIds.filter((id) => !reviewedZeroConflicts.has(id) && !importPositiveIds.has(id)));
   // The retry pool is the union of every recorded zero-song verdict and the legacy terminal set
-  // (ids the old code marked processed even though they never reached a day shard). Nothing in
-  // it is ever retired; the ladder only spaces the next attempt out.
-  const retryPool = [...new Set([...dropped, ...Object.keys(noSongAttempts)])].sort();
+  // (ids the old code marked processed even though they never reached a day shard),
+  // plus validated no-song imports with no positive/raw owner on a complete
+  // raw-day scan. Such a new negative stays unprocessed until a native
+  // inspection actually finds songs; never invent a prior native attempt.
+  // The existing bounded seed and retry ladder govern all entries.
+  const retryPool = [...new Set([...dropped, ...Object.keys(noSongAttempts), ...reviewedZeroIds, ...importNegativeAbsentRawIds])]
+    .filter((id) => !importPositiveIds.has(id)).sort();
   const nextEligibleMs = (videoId) => retryEligibleMs(noSongAttempts[videoId], videoId, RETRY_LADDER_MINUTES);
   // A reported id is retried immediately: it skips the cooldown entirely.
   const noSongRetryDue = (videoId) =>
@@ -92,12 +139,16 @@ function main() {
     generatedAt: NOW.toISOString(),
     processedVideoCount: processed.length,
     publishedVideoCount: published.size,
+    importedPositiveVideoCount: importPositiveIds.size,
+    importedNegativeAbsentRawVideoCount: importNegativeAbsentRawIds.size,
     unpublishedVideoCount: dropped.length,
     droppedVideoCount: retryDueVideoIds.length,
     totalDroppedVideoCount: dropped.length,
     retryPoolVideoCount: retryPool.length,
     retryPoolDueVideoCount: retryDueVideoIds.length,
     abandonedVideoCount: 0,
+    reviewedZeroPriorityVideoIds: reviewedZeroIds,
+    reviewedZeroDeferredPriorityVideoIds: [...rawPriorityPending].filter((id) => !reviewedZeroSet.has(id)),
     metadataIncompleteVideoCount: metadataIncomplete.length,
     metadataIncompleteVideoIds: metadataIncomplete.slice(0, 200),
     noSongRetryLadderMinutes: RETRY_LADDER_MINUTES,
@@ -121,13 +172,22 @@ function main() {
   if (SEED_LIMIT > 0 && seedBudget === 0) {
     console.log(`[static-repair] queue window full queuedRepair=${queuedRepairCount} cap=${QUEUE_CAP}`);
   }
-  if (seedBudget > 0) {
+  // Adopting an exact, already-owned repair entry doesn't grow the queue. Do
+  // that even when its capacity is exhausted, but not in a seed=0 audit-only
+  // run. This clears a terminal marker before its outstanding retry returns.
+  const transitionedReviewedZero = new Set(SEED_LIMIT > 0
+    ? reviewedZeroIds.filter(ownedRepairEntry) : []);
+  if (seedBudget > 0 || transitionedReviewedZero.size) {
     const queued = new Set((state.queue || []).map((entry) => entry.videoId));
     const capturedAt = state.lastSourceCapturedAt || NOW.toISOString();
     // Reported videos are seeded first: the dropped list is id-sorted, so a video whose id
     // starts with a lowercase letter would otherwise wait behind thousands of others.
     const retryPoolSet = new Set(retryPool);
-    const priority = priorityIds.filter((videoId) => retryPoolSet.has(videoId) || incompleteSet.has(videoId));
+    const priority = priorityIds.filter((videoId) => prioritySet.has(videoId) &&
+      (retryPoolSet.has(videoId) || incompleteSet.has(videoId) || reviewedZeroSet.has(videoId)));
+    // Do not seed this new historical recovery lane above the existing 500
+    // pending work gate, even while an older repair pass is still underway.
+    const reviewedZeroBudget = Math.max(0, PENDING_PRIORITY_THRESHOLD - state.queue.length);
     // Published records that shipped without title/channel are already "done" as far as the
     // dropped audit is concerned, but they sit in the wrong day shard and are invisible to
     // search. Re-queue them right behind the reported ids.
@@ -147,15 +207,20 @@ function main() {
     ];
     // Priority means "processed in this pass": an id already sitting behind a long queue
     // has to move to the front, otherwise it waits several passes anyway.
-    state.queue = [
-      ...state.queue.filter((entry) => frontSet.has(entry.videoId)),
-      ...state.queue.filter((entry) => !frontSet.has(entry.videoId)),
-    ];
+    if (seedBudget > 0) {
+      const hoist = (entry) => frontSet.has(entry.videoId) && !reviewedZeroConflicts.has(entry.videoId);
+      state.queue = [
+        ...state.queue.filter(hoist),
+        ...state.queue.filter((entry) => !hoist(entry)),
+      ];
+    }
     const priorityEntries = [];
     const backlogEntries = [];
     for (const videoId of seedOrder) {
       if (seeded >= seedBudget) break;
+      const isReviewedZero = reviewedZeroSet.has(videoId);
       if (queued.has(videoId)) continue;
+      if (isReviewedZero && seeded >= reviewedZeroBudget) continue;
       const entry = {
         videoId,
         title: "",
@@ -178,6 +243,7 @@ function main() {
       if (frontSet.has(videoId)) priorityEntries.push(entry);
       else backlogEntries.push(entry);
       queued.add(videoId);
+      if (isReviewedZero) transitionedReviewedZero.add(videoId);
       seeded += 1;
     }
     if (priorityEntries.length) {
@@ -185,9 +251,20 @@ function main() {
       state.queue = [...priorityEntries, ...state.queue.filter((entry) => !hoisted.has(entry.videoId))];
     }
     state.queue.push(...backlogEntries);
+    // Native repair writer owns this atomic queue + stale marker transition.
+    // A failed inspection leaves the queue entry durable; a zero-song result
+    // now enters the ordinary cooldown pool without a terminal marker. A good
+    // result is marked processed by persistCompleted as before.
+    if (transitionedReviewedZero.size) {
+      state.processedVideoIds = state.processedVideoIds.filter((videoId) => !transitionedReviewedZero.has(videoId));
+    }
     state.updatedAt = NOW.toISOString();
     writeJson(statePath, state);
-    writePriorityIds(priority.filter((videoId) => retryPoolSet.has(videoId) || incompleteSet.has(videoId)));
+    // One-shot priority: consume this explicit recovery only after the native
+    // queue owns it, or cooldown retries would be accelerated forever.
+    writePriorityIds(priorityIds.filter((videoId) => !transitionedReviewedZero.has(videoId) && !importPositiveIds.has(videoId) &&
+      (reviewedZeroAuditDeferred || rawPriorityPending.has(videoId) || retryPoolSet.has(videoId) ||
+        incompleteSet.has(videoId) || reviewedZeroSet.has(videoId))));
   }
 
   console.log(
@@ -196,45 +273,78 @@ function main() {
   );
 }
 
-// Reads every day shard and keeps only the ids, so a 70MB tree does not have to be held in
-// memory at once. Handles both shard layouts: single YYYY-MM-DD.json files and legacy
-// YYYY-MM-DD/part-NNNN.json directories.
-function collectPublishedVideoIds(dataRoot) {
-  const daysRoot = path.join(dataRoot, "days");
-  const ids = new Set();
-  const metadataIncomplete = [];
-  if (!fs.existsSync(daysRoot)) return { ids, metadataIncomplete, unreadable: [] };
-  const files = [];
-  for (const name of fs.readdirSync(daysRoot).sort()) {
-    const target = path.join(daysRoot, name);
-    if (/^\d{4}-\d{2}-\d{2}\.json$/u.test(name) && fs.statSync(target).isFile()) files.push(target);
-    if (/^\d{4}-\d{2}-\d{2}$/u.test(name) && fs.statSync(target).isDirectory()) {
-      for (const part of fs.readdirSync(target).filter((item) => /^part-\d{4}\.json$/u.test(item)).sort()) {
-        files.push(path.join(target, part));
-      }
+// A validated positive import owns current visibility even when the old raw
+// day exists solely because a chapter was mistaken for a song. Keep raw
+// source evidence separately for exact one-shot priority rechecks.
+function collectPublishedVideoIds(dataRoot, priorityIds = []) {
+  const raw = collectRawDayVideoIds(dataRoot, priorityIds);
+  const imports = readChannelSetlistImports(dataRoot);
+  const { positive, noSong } = summarizeChannelSetlistCoverage(imports);
+  const audited = new Set(imports.flatMap((entry) => entry.auditedVideoIds));
+  // On an incomplete raw scan absence is unproven; do not expand the retry
+  // pool from new import-negative evidence. Legacy dropped and genuine native
+  // retry records retain their existing behavior.
+  const importNegativeAbsentRawIds = new Set();
+  if (raw.rawScanComplete && noSong.size) {
+    // Match the collector's existing verified identity exclusions. Do not
+    // manufacture new repair work for an imported negative from a known
+    // blocked channel or historic blocked video ID. Native legacy dropped
+    // and existing retry semantics are deliberately unchanged.
+    const blockedEntries = loadEffectiveBlocklist().entries.filter((entry) => entry.status === "blocked" &&
+      (entry.regions.includes("TW") || entry.reason === "user_confirmed_static_channel_exclusion"));
+    const blockedIdentity = createBlockedSourceMatcher({ entries: blockedEntries });
+    const blockedIds = new Set(blockedEntries.flatMap((entry) => entry.historicalVideoIds || []));
+    for (const [id, audit] of noSong) {
+      if (!raw.ids.has(id) && !positive.has(id) && !blockedIds.has(id) && !blockedIdentity({
+        channelId: audit.channelId, channelHandle: audit.channelHandle, channelUrl: audit.channelUrl,
+      })) importNegativeAbsentRawIds.add(id);
     }
   }
-  const unreadable = [];
-  for (const file of files) {
-    // One malformed or truncated shard must not abort the whole audit: the repair pass
-    // depends on this number, and a single bad file used to block every recovery run.
-    try {
-      const shard = readJson(file);
-      for (const video of shard.videos || []) {
-        if (!video?.videoId) continue;
-        ids.add(video.videoId);
-        // An id-only repair whose watch metadata was unavailable still publishes its songs,
-        // but with an empty title/channel and the capture time as the publish date, which puts
-        // it in the wrong day shard. Those records need one more inspection.
-        if (!String(video.title || "").trim() || !String(video.channelName || "").trim()) {
-          metadataIncomplete.push(video.videoId);
-        }
-      }
-    } catch (error) {
-      unreadable.push({ file: path.relative(dataRoot, file), message: error.message });
-    }
+  return { ids: new Set([...raw.ids, ...positive]), importPositiveIds: positive,
+    importAuditedIds: audited, importNegativeAbsentRawIds, priorityRaw: raw.priorityRaw,
+    metadataIncomplete: raw.metadataIncomplete.filter((id) => !positive.has(id)), unreadable: raw.unreadable };
+}
+
+// Intentionally conservative: exact selectors, all rows, only an explicit
+// priority ID, single raw record, no import ownership or conflicting action.
+// This is not a global "zero after heuristic cleaning" retry rule.
+function collectReviewedZeroPriorityIds(priorityIds, priorityRaw, processed, importAuditedIds) {
+  const processedSet = new Set(processed);
+  const candidates = priorityIds.filter((id) => processedSet.has(id) && priorityRaw.get(id)?.length === 1 && !importAuditedIds.has(id));
+  if (!candidates.length) return [];
+  // Native loadCurationContext intentionally tolerates a missing file for
+  // ordinary projection. Reopening a terminal record needs a stricter read:
+  // absent, corrupt, or incomplete evidence is not a negative determination.
+  const overrides = readJson(path.join(ROOT, "config", "curation-overrides.json"));
+  if (overrides.schemaVersion !== 1 || !Array.isArray(overrides.records)) {
+    throw new Error("invalid curation override evidence");
   }
-  return { ids, metadataIncomplete, unreadable };
+  const validated = validateCurationOverrides(overrides);
+  if (validated.errors.length) throw new Error("invalid curation override evidence");
+  const records = normalizeOverrides(overrides).records;
+  const blockedEntries = loadEffectiveBlocklist().entries.filter((entry) => entry.status === "blocked" &&
+    (entry.regions.includes("TW") || entry.reason === "user_confirmed_static_channel_exclusion"));
+  const blockedIdentity = createBlockedSourceMatcher({ entries: blockedEntries });
+  const blockedIds = new Set(blockedEntries.flatMap((entry) => entry.historicalVideoIds || []));
+  const additions = readJson(path.join(ROOT, "config", "reviewed-static-setlist-additions.json"));
+  if (!Array.isArray(additions.videos)) throw new Error("invalid reviewed setlist additions");
+  const excluded = new Set(additions.videos.map((entry) => entry.videoId));
+  return candidates.filter((id) => {
+    const video = priorityRaw.get(id)[0];
+    if (excluded.has(id) || blockedIds.has(id) || blockedIdentity({
+      channelId: video.channelId, channelHandle: video.channelHandle, channelUrl: video.channelUrl,
+    })) return false;
+    if (!video.title || !video.channelName || !video.channelId || !Array.isArray(video.songs) || !video.songs.length) return false;
+    const rules = records.filter((record) => record.videoId === id);
+    if (rules.some((r) => r.action !== "drop_entry")) return false;
+    return video.songs.every((song) =>
+      song.occurrenceId && song.sourceId && /^[a-f0-9]{64}$/u.test(song.sourceHash) &&
+      Number.isInteger(song.seconds) && typeof song.raw === "string" && song.raw.trim() &&
+      rules.some((r) => r.action === "drop_entry" && r.reason === "confirmed_non_song_chapter" &&
+        r.reviewedAt && r.reviewedBy && r.videoId === id && r.occurrenceId === song.occurrenceId &&
+        r.sourceId === song.sourceId && r.sourceHash === song.sourceHash && r.seconds === song.seconds &&
+        r.rawHash === hashNormalizedText(song.raw)));
+  });
 }
 
 function assertOwnedRoot(root) {
