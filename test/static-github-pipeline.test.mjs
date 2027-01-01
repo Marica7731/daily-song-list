@@ -1456,7 +1456,7 @@ test("channel discovery resumes its checkpoint before another bounded inspection
   assert.doesNotMatch(workflow, /git add -- "data\/static\/v1\/days/u);
 });
 
-test("verified channel setlist imports enter generated shards and clear audited candidates", () => {
+test("verified channel setlist imports clear only positive candidates; no-song audits stay retryable", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "static-channel-setlist-import-"));
   try {
     const dataRoot = path.join(root, "data/static/v1");
@@ -1521,9 +1521,9 @@ test("verified channel setlist imports enter generated shards and clear audited 
     state.noSongAttempts = { AAAAAAAAAAA: 1, BBBBBBBBBBB: 2 };
     const imports = reconcileChannelSetlistImports(state, dataRoot);
     assert.equal(imports.length, 1);
-    assert.deepEqual(state.queue.map((item) => item.videoId), ["CCCCCCCCCCC"]);
-    assert.deepEqual(state.processedVideoIds, ["AAAAAAAAAAA", "BBBBBBBBBBB", "DDDDDDDDDDD"]);
-    assert.deepEqual(state.noSongAttempts, {});
+    assert.deepEqual(state.queue.map((item) => item.videoId), ["BBBBBBBBBBB", "CCCCCCCCCCC"]);
+    assert.deepEqual(state.processedVideoIds, ["AAAAAAAAAAA", "DDDDDDDDDDD"]);
+    assert.deepEqual(state.noSongAttempts, { BBBBBBBBBBB: 2 });
     assert.equal(state.channelSetlistImports[0].candidateCount, 2);
 
     const meta = buildStaticSite(dataRoot, state, now, { channelSetlistImports: imports, pageSize: 50, maxShardBytes: 4000000 });
