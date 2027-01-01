@@ -1377,3 +1377,23 @@ test("reviewed schedule residues are quarantined only for their exact source has
     sourceHash: "f".repeat(64),
   })), null);
 });
+
+test("reviewed zero-clock rows stay songs, while ordinary zero and corrected timestamps remain intact", () => {
+  const { indexReviewedSourceClocks, bindReviewedSourceClocks, projectReviewedSourceClocks, isValidClockProjection } = require("../scripts/static/reviewed-source-clocks");
+  const index = indexReviewedSourceClocks();
+  assert.ok(index.size >= 5);
+  const reviewed = [...index.values()].flatMap(v => [...v.values()]);
+  assert.ok(reviewed.length >= 75);
+  const id = "bmaiH_A7qVU", matches = reviewed.filter(r => r.videoId === id);
+  const raw = { videoId:id, songs:matches.map(({occurrenceId,sourceId,sourceHash,raw,title,artist,seconds})=>({occurrenceId,sourceId,sourceHash,raw,title,artist,seconds,time:"00:00:00"})) };
+  const before = JSON.stringify(raw), bound = bindReviewedSourceClocks(raw,index);
+  assert.equal(bound.size,21);
+  const repaired = {...raw.songs[0],seconds:123,time:"2:03"};
+  const out=projectReviewedSourceClocks({...raw,songs:[repaired,...raw.songs.slice(1)]},bound);
+  assert.equal(out.songs.length,21); assert.deepEqual(out.songs[0],repaired);
+  assert.ok(out.songs.slice(1).every(row=>row.clockStatus==="unresolved"&&isValidClockProjection(row,{source:true})));
+  const legit={videoId:"jNONtMCTmXg",songs:[{seconds:0,time:"00:00",title:"愛を込めて花束を",artist:"Superfly"},{seconds:125,time:"2:05",title:"valid second",artist:"artist"}]};
+  assert.strictEqual(projectReviewedSourceClocks(legit,bindReviewedSourceClocks(legit,index)),legit);
+  assert.equal(JSON.stringify(raw),before);
+  assert.equal(bindReviewedSourceClocks({...raw,songs:[{...raw.songs[0],sourceHash:"0".repeat(64)}]},index).size,0);
+});

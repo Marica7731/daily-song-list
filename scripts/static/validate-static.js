@@ -3,6 +3,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { indexReviewedSourceClocks, isValidClockProjection } = require("./reviewed-source-clocks");
 
 const root = path.resolve(process.env.STATIC_DATA_ROOT || path.join(__dirname, "../../data/static/v1"));
 const maxBytes = Number.parseInt(process.env.STATIC_MAX_SHARD_BYTES || "4000000", 10);
@@ -29,8 +30,19 @@ for (const range of ["today", "3d", "7d", "30d", "all"]) {
       const relative = manifest.path.replace("{page:04d}", String(page).padStart(manifest.pageNumberWidth, "0"));
       const payload = read(relative);
       if (payload.range !== range || payload.type !== type || payload.page !== page) fail(`${relative} identity mismatch`);
+      for (const item of payload.items || []) for (const preview of item.sourcesPreview || []) {
+        if (!isValidClockProjection(preview)) fail(`${relative} invalid reviewed clock projection`);
+      }
       checkSize(relative);
     }
+  }
+}
+// Check reviewed source details without enumerating every source or rejecting legitimate 00:00.
+for (const videoId of indexReviewedSourceClocks().keys()) {
+  const relative = `sources/${videoId.slice(0, 2)}/${videoId}.json`;
+  if (!fs.existsSync(path.join(root, relative))) continue;
+  for (const song of read(relative).songs || []) {
+    if (!isValidClockProjection(song, { source: true })) fail(`${relative} invalid reviewed clock projection`);
   }
 }
 const search = read("search/manifest.json");

@@ -15,6 +15,7 @@ const {
   loadCurationContext,
 } = require("../curation");
 const { cleanStaticVideos } = require("./quality-guard");
+const { indexReviewedSourceClocks, bindReviewedSourceClocks, projectReviewedSourceClocks, clockProjectionFields, clockSortValue } = require("./reviewed-source-clocks");
 const { createBlockedSourceMatcher, loadEffectiveBlocklist } = require("../blocked-vtuber-utils");
 const { inspectionEligibility, isRetryDue, retryLadderMinutes } = require("./no-song-retry");
 const { buildQualityReview } = require("./quality-review");
@@ -422,15 +423,17 @@ function normalizeVideo(detail, candidate, now) {
 function buildStaticSite(dataRoot, state, now, options = {}) {
   const channelSetlistImports = options.channelSetlistImports || readChannelSetlistImports(dataRoot);
   const curationContext = loadCurationContext();
-  const baselineVideos = readDayVideos(dataRoot, channelSetlistImports, curationContext).filter((video) => !isStaticBlockedChannel(video));
+  const clockReview = { index: options.reviewedSourceClockIndex || indexReviewedSourceClocks(), bindings: new Map() };
+  const baselineVideos = readDayVideos(dataRoot, channelSetlistImports, curationContext, clockReview).filter((video) => !isStaticBlockedChannel(video));
   const additions = loadReviewedSetlistAdditions(REVIEWED_SETLIST_ADDITIONS_PATH);
   const inputVideos = additions.length ? applyReviewedSetlistAdditions(baselineVideos, additions, {
     project: (video, songs) => curatePublishedVideo({ ...video, songs }, curationContext).songs,
   }) : baselineVideos;
   const { videos: cleanedVideos, audit, artistArchive } = cleanStaticVideos(inputVideos);
   const collectedChannels = loadCollectedChannels();
-  const videos = cleanedVideos.map((video) => hydrateCollectedChannel(video, collectedChannels));
-  const review = buildQualityReview(videos, audit, now);
+  const hydratedVideos = cleanedVideos.map((video) => hydrateCollectedChannel(video, collectedChannels));
+  const review = buildQualityReview(hydratedVideos, audit, now);
+  const videos = hydratedVideos.map((video) => projectReviewedSourceClocks(video, clockReview.bindings.get(video.videoId)));
   const generatedRoots = ["rankings", "entities", "sources", "search"];
   for (const name of generatedRoots) resetGeneratedRoot(dataRoot, name);
   generatedPaths.clear();
@@ -632,6 +635,7 @@ function addGroup(groups, key, name, secondary, video, song, keywords = []) {
     sourcePath: `sources/${video.videoId.slice(0, 2)}/${video.videoId}.json`,
     time: song?.time || "",
     seconds: song?.seconds ?? null,
+    ...clockProjectionFields(song),
     songTitle: song?.title || "",
     artist: song?.artist || "",
   });
@@ -652,7 +656,7 @@ function sourcePreviews(occurrences) {
   const seen = new Set();
   const sorted = [...(occurrences || [])].sort(
     (a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || "")) ||
-      Number(a.seconds || 0) - Number(b.seconds || 0),
+      clockSortValue(a) - clockSortValue(b),
   );
   for (const item of sorted) {
     if (!item.videoId || seen.has(item.videoId)) continue;
@@ -666,6 +670,7 @@ function sourcePreviews(occurrences) {
       sourcePath: item.sourcePath || "",
       time: item.time || "",
       seconds: item.seconds ?? null,
+      ...clockProjectionFields(item),
       songTitle: item.songTitle || "",
       artist: item.artist || "",
     });
@@ -804,6 +809,7 @@ function pushEntity(map, key, name, secondary, video, song, type) {
     sourcePath: `sources/${video.videoId.slice(0, 2)}/${video.videoId}.json`,
     time: song?.time || "",
     seconds: song?.seconds ?? null,
+    ...clockProjectionFields(song),
     songTitle: song?.title || "",
     artist: song?.artist || "",
   });
@@ -998,7 +1004,7 @@ function curatePublishedVideo(video, curationContext, reviewedRecoveries) {
   return { ...video, songs: publishedSongs };
 }
 
-function readDayVideos(dataRoot, channelSetlistImports = readChannelSetlistImports(dataRoot), curationContext = loadCurationContext()) {
+function readDayVideos(dataRoot, channelSetlistImports = readChannelSetlistImports(dataRoot), curationContext = loadCurationContext(), clockReview = null) {
   const reviewedRecoveries = indexReviewedStaticRecoveries(curationContext);
   const daysRoot = path.join(dataRoot, "days");
   const files = [];
@@ -1012,14 +1018,23 @@ function readDayVideos(dataRoot, channelSetlistImports = readChannelSetlistImpor
     }
   }
   const byVideoId = new Map();
+  const addVideo = (video) => {
+    // Bind the actual winning raw revision before curation; later shard/import wins exactly as before.
+    if (clockReview && clockReview.index.has(video.videoId)) {
+      const bindings = bindReviewedSourceClocks(video, clockReview.index);
+      if (bindings.size) clockReview.bindings.set(video.videoId, bindings);
+      else clockReview.bindings.delete(video.videoId);
+    }
+    byVideoId.set(video.videoId, curatePublishedVideo(video, curationContext, reviewedRecoveries));
+  };
   for (const file of files) {
     for (const video of readJson(file).videos || []) {
-      byVideoId.set(video.videoId, curatePublishedVideo(video, curationContext, reviewedRecoveries));
+      addVideo(video);
     }
   }
   for (const channelImport of channelSetlistImports) {
     for (const video of channelImport.videos) {
-      byVideoId.set(video.videoId, curatePublishedVideo(video, curationContext, reviewedRecoveries));
+      addVideo(video);
     }
   }
   return [...byVideoId.values()];
